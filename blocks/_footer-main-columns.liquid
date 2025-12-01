@@ -1,0 +1,274 @@
+
+<div
+  class="footer-columns spacing-style"
+  style="{% render 'spacing-style', settings: block.settings %}"
+  {{ block.shopify_attributes }}
+>
+  <div class="footer-columns__container">
+    <!-- Column 1: About Our Store -->
+    <div class="footer-columns__column">
+      {% if block.settings.about_heading != blank %}
+        <h3 class="footer-columns__heading">{{ block.settings.about_heading }}</h3>
+      {% endif %}
+      {% if block.settings.about_text != blank %}
+        <div class="footer-columns__text">{{ block.settings.about_text }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Column 2: Services -->
+    <div class="footer-columns__column">
+      {% if block.settings.services_heading != blank %}
+        <h3 class="footer-columns__heading">{{ block.settings.services_heading }}</h3>
+      {% endif %}
+      {% if block.settings.services_menu != blank %}
+        <ul class="footer-columns__links">
+          {% for link in block.settings.services_menu.links %}
+            <li>
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elsif block.settings.services_text != blank %}
+        <div class="footer-columns__text">{{ block.settings.services_text }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Column 3: Help -->
+    <div class="footer-columns__column">
+      {% if block.settings.help_heading != blank %}
+        <h3 class="footer-columns__heading">{{ block.settings.help_heading }}</h3>
+      {% endif %}
+      {% if block.settings.help_menu != blank %}
+        <ul class="footer-columns__links">
+          {% for link in block.settings.help_menu.links %}
+            <li>
+              <a href="{{ link.url }}">{{ link.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      {% elsif block.settings.help_text != blank %}
+        <div class="footer-columns__text">{{ block.settings.help_text }}</div>
+      {% endif %}
+    </div>
+
+    <!-- Column 4: Contact Us -->
+    <div class="footer-columns__column">
+      {% if block.settings.contact_heading != blank %}
+        <h3 class="footer-columns__heading">{{ block.settings.contact_heading }}</h3>
+      {% endif %}
+      {% if block.settings.contact_text != blank %}
+        <div class="footer-columns__text footer-columns__contact">{{ block.settings.contact_text }}</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+{% stylesheet %}
+  .footer-columns {
+    width: 100%;
+  }
+
+  .footer-columns__container {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 48px;
+    width: 100%;
+  }
+
+  .footer-columns__column {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .footer-columns__heading {
+    font-family: var(--font-heading--family);
+    font-size: var(--font-heading--size);
+    font-weight: var(--font-heading--weight);
+    line-height: var(--font-heading--line-height);
+    letter-spacing: var(--font-heading--letter-spacing);
+    color: var(--color-foreground-heading);
+    margin: 0;
+  }
+
+  .footer-columns__text {
+    font-family: var(--font-body--family);
+    font-size: var(--font-body--size);
+    line-height: var(--font-body--line-height);
+    color: var(--color-foreground);
+  }
+
+  .footer-columns__text a {
+    color: var(--color-primary);
+    text-decoration: none;
+  }
+
+  .footer-columns__text a:hover {
+    color: var(--color-primary-hover);
+    text-decoration: underline;
+  }
+
+  .footer-columns__links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-columns__links li {
+    margin: 0;
+  }
+
+  .footer-columns__links a {
+    color: var(--color-foreground);
+    text-decoration: none;
+    font-family: var(--font-body--family);
+    font-size: var(--font-body--size);
+    line-height: var(--font-body--line-height);
+    transition: color 0.2s ease;
+  }
+
+  .footer-columns__links a:hover {
+    color: var(--color-primary);
+    text-decoration: underline;
+  }
+
+  .footer-columns__contact {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-columns__contact p {
+    margin: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  @media screen and (max-width: 989px) {
+    .footer-columns__container {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .footer-columns__container {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Footer Main Columns",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "About Our Store"
+    },
+    {
+      "type": "text",
+      "id": "about_heading",
+      "label": "Heading",
+      "default": "About Our Store"
+    },
+    {
+      "type": "richtext",
+      "id": "about_text",
+      "label": "Text",
+      "default": "<p>Dragonail began with a simple belief: that nails are more than beauty — they're self-expression. What started as one woman's passion for handcrafted nail art has grown into a studio where every design tells a story. From soft elegance to fierce gothic, no style is too bold or too delicate — because we believe every person deserves nails that speak for them. At Dragonail, we don't just do nails. We craft confidence, one fingertip at a time.</p>"
+    },
+    {
+      "type": "header",
+      "content": "Services"
+    },
+    {
+      "type": "text",
+      "id": "services_heading",
+      "label": "Heading",
+      "default": "Services"
+    },
+    {
+      "type": "link_list",
+      "id": "services_menu",
+      "label": "Menu",
+      "info": "Select a menu to display links. If no menu is selected, you can use the text field below."
+    },
+    {
+      "type": "richtext",
+      "id": "services_text",
+      "label": "Text (alternative)",
+      "info": "Use this if you don't want to use a menu. You can add links using HTML."
+    },
+    {
+      "type": "header",
+      "content": "Help"
+    },
+    {
+      "type": "text",
+      "id": "help_heading",
+      "label": "Heading",
+      "default": "Help"
+    },
+    {
+      "type": "link_list",
+      "id": "help_menu",
+      "label": "Menu",
+      "info": "Select a menu to display links. If no menu is selected, you can use the text field below."
+    },
+    {
+      "type": "richtext",
+      "id": "help_text",
+      "label": "Text (alternative)",
+      "info": "Use this if you don't want to use a menu. You can add links using HTML."
+    },
+    {
+      "type": "header",
+      "content": "Contact Us"
+    },
+    {
+      "type": "text",
+      "id": "contact_heading",
+      "label": "Heading",
+      "default": "Contact Us"
+    },
+    {
+      "type": "richtext",
+      "id": "contact_text",
+      "label": "Contact Information",
+      "default": "<p>📍 Address: 8678 23rd Ave APT 2C, Brooklyn, NY 11214<br>📞 +1 (209) 266-7591<br>✉️ support@dragonail.com</p>"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 48
+    }
+  ]
+}
+{% endschema %}
+

@@ -11,9 +11,46 @@
   "type": "footer",
   "name": "Footer",
   "sections": {
+    "dual_banner_YAgcdi": {
+      "type": "dual-banner",
+      "name": "Dual banner",
+      "settings": {
+        "section_width": "page-width",
+        "color_scheme": "scheme-5",
+        "heading_1": "Y2K Collection",
+        "subheading_1": "Gothic/Sparkle",
+        "alt_1": "",
+        "link_1": "",
+        "heading_2": "Noir Allure",
+        "subheading_2": "Classic Style",
+        "alt_2": "",
+        "link_2": "",
+        "padding-block-start": 21,
+        "padding-block-end": 40
+      }
+    },
     "footer": {
       "type": "footer",
       "blocks": {
+        "footer_columns_main": {
+          "type": "footer-columns",
+          "name": "Footer Columns",
+          "settings": {
+            "about_heading": "About Our Store",
+            "about_text": "<p>Dragonail began with a simple belief: that nails are more than beauty — they're self-expression. What started as one woman's passion for handcrafted nail art has grown into a studio where every design tells a story. From soft elegance to fierce gothic, no style is too bold or too delicate — because we believe every person deserves nails that speak for them. At Dragonail, we don't just do nails. We craft confidence, one fingertip at a time.</p>",
+            "services_heading": "Services",
+            "services_menu": "",
+            "services_text": "<p><a href=\"/policies/shipping-policy\">Shipping Policy</a><br><a href=\"/policies/refund-policy\">Return & Refund Policy</a><br><a href=\"/policies/privacy-policy\">Privacy Policy</a><br><a href=\"/policies/terms-of-service\">Terms of Service</a><br><a href=\"/policies/billing-terms-and-conditions\">Billing Terms and Conditions</a><br><a href=\"/policies/dmca-take-down-request\">DCMA (Take Down Request)</a></p>",
+            "help_heading": "Help",
+            "help_menu": "",
+            "help_text": "<p><a href=\"/collections/all\">Shop</a><br><a href=\"/pages/about-us\">About Us</a><br><a href=\"/pages/contact\">Contact</a><br><a href=\"/pages/order-tracking\">Order Tracking</a><br><a href=\"/pages/report-security-issues\">Report Security Issues</a></p>",
+            "contact_heading": "Contact Us",
+            "contact_text": "<p>📍 Address: 8678 23rd Ave APT 2C, Brooklyn, NY 11214<br>📞 +1 (209) 266-7591<br>✉️ support@dragonail.com</p>",
+            "padding-block-start": 48,
+            "padding-block-end": 48
+          },
+          "blocks": {}
+        },
         "divider_hFm3am": {
           "type": "_divider",
           "name": "t:names.divider",
@@ -29,6 +66,7 @@
         "group_tbFfTQ": {
           "type": "group",
           "name": "Email signup",
+          "disabled": true,
           "settings": {
             "link": "",
             "open_in_new_tab": false,
@@ -55,6 +93,7 @@
             "border_width": 1,
             "border_opacity": 100,
             "border_radius": 0,
+            "placeholder": "",
             "toggle_overlay": false,
             "overlay_color": "#00000026",
             "overlay_style": "solid",
@@ -94,6 +133,7 @@
                 "border_width": 1,
                 "border_opacity": 100,
                 "border_radius": 0,
+                "placeholder": "",
                 "toggle_overlay": false,
                 "overlay_color": "#00000026",
                 "overlay_style": "solid",
@@ -169,6 +209,8 @@
                 "width": "custom",
                 "custom_width": 50,
                 "inherit_color_scheme": true,
+                "heading": "",
+                "heading_preset": "h3",
                 "color_scheme": "scheme-1",
                 "border_style": "all",
                 "border_width": 1,
@@ -205,6 +247,7 @@
               "type": "_footer-copyright",
               "static": true,
               "settings": {
+                "show_powered_by": true,
                 "font_size": "0.75rem",
                 "case": "none"
               },
@@ -278,6 +321,7 @@
         }
       },
       "block_order": [
+        "footer_columns_main",
         "divider_hFm3am",
         "group_tbFfTQ",
         "footer_utilities_KRaGcH"
@@ -304,6 +348,7 @@
     }
   },
   "order": [
+    "dual_banner_YAgcdi",
     "footer"
   ]
 }
