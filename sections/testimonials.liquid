@@ -1,0 +1,351 @@
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<script
+  src="{{ 'testimonials.js' | asset_url }}"
+  type="module"
+  defer
+></script>
+<section
+  class="
+    testimonials
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    spacing-style
+  "
+  style="{% render 'spacing-style', settings: section.settings %}"
+  data-testimonials
+>
+  <div class="testimonials__inner">
+    {% if section.settings.heading != blank %}
+      <h2 class="testimonials__heading">
+        {{ section.settings.heading }}
+      </h2>
+    {% endif %}
+
+    <div class="testimonials__viewport">
+      <div class="testimonials__track">
+        {% for block in section.blocks %}
+          {% if block.type == 'testimonial' %}
+            {% assign modulo = forloop.index0 | modulo: 3 %}
+            {% if modulo == 0 %}
+              <div class="testimonials__page">
+                <div class="testimonials__grid">
+            {% endif %}
+
+                  <article class="testimonials__card" {{ block.shopify_attributes }}>
+                    {% if block.settings.show_stars %}
+                      <div class="testimonials__stars" aria-hidden="true">
+                        {% for i in (1..5) %}
+                          {% if i <= block.settings.rating %}
+                            ★
+                          {% else %}
+                            ☆
+                          {% endif %}
+                        {% endfor %}
+                      </div>
+                    {% endif %}
+
+                    {% if block.settings.quote != blank %}
+                      <p class="testimonials__quote">
+                        {{ block.settings.quote }}
+                      </p>
+                    {% endif %}
+
+                    {% if block.settings.image != blank %}
+                      <div class="testimonials__image-wrapper">
+                    {{
+                      block.settings.image
+                      | image_url: width: 800
+                      | image_tag:
+                        loading: 'lazy',
+                        class: 'testimonials__image',
+                        alt: block.settings.author | default: 'Client photo',
+                        draggable: false
+                    }}
+                      </div>
+                    {% endif %}
+
+                    {% if block.settings.author != blank %}
+                      <p class="testimonials__author">
+                        {{ block.settings.author }}
+                      </p>
+                    {% endif %}
+                  </article>
+
+            {% if modulo == 2 or forloop.last %}
+                </div>
+              </div>
+            {% endif %}
+          {% endif %}
+        {% endfor %}
+      </div>
+    </div>
+
+    {%- assign testimonials_count = 0 -%}
+    {%- for block in section.blocks -%}
+      {%- if block.type == 'testimonial' -%}
+        {%- assign testimonials_count = testimonials_count | plus: 1 -%}
+      {%- endif -%}
+    {%- endfor -%}
+    {%- assign pages = testimonials_count | divided_by: 3 -%}
+    {%- assign remainder = testimonials_count | modulo: 3 -%}
+    {%- if remainder > 0 -%}
+      {%- assign pages = pages | plus: 1 -%}
+    {%- endif -%}
+
+    {% if pages > 0 %}
+      {%- assign last_index = pages | minus: 1 -%}
+      <div class="testimonials__dots" aria-hidden="true">
+        {% for i in (0..last_index) %}
+          <span class="testimonials__dot{% if i == 0 %} testimonials__dot--active{% endif %}"></span>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{% stylesheet %}
+  .testimonials__inner {
+    text-align: center;
+  }
+
+  .testimonials__heading {
+    margin: 0 0 40px;
+    font-size: 2rem;
+    font-weight: 700;
+  }
+
+  .testimonials__viewport {
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+  }
+
+  .testimonials__track {
+    display: flex;
+    transition: transform 0.4s ease;
+    will-change: transform;
+  }
+
+  .testimonials__page {
+    flex: 0 0 100%;
+    padding-inline: 0;
+  }
+
+  .testimonials__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  .testimonials__card {
+    max-width: 380px;
+    margin-inline: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    user-select: none;
+    -webkit-user-select: none;
+    -ms-user-select: none;
+  }
+
+  .testimonials__stars {
+    font-size: 1rem;
+    letter-spacing: 0.1em;
+    color: #f5a623;
+    margin-bottom: 16px;
+  }
+
+  .testimonials__quote {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    margin: 0 0 24px;
+    color: rgb(var(--color-foreground) / 0.8);
+  }
+
+  .testimonials__image-wrapper {
+    width: 100%;
+    border-radius: 24px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+
+  .testimonials__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  .testimonials__author {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  .testimonials__dots {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 28px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .testimonials__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    background-color: rgb(var(--color-foreground));
+    opacity: 0.35;
+    transition: background-color 0.2s ease, transform 0.2s ease, opacity 0.2s ease;
+  }
+
+  .testimonials__dot--active {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+
+  @media screen and (min-width: 750px) {
+    .testimonials__grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .testimonials__card {
+      max-width: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Testimonials",
+  "tag": "section",
+  "class": "section-wrapper",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What Our Clients Say"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "blocks": [
+    {
+      "type": "testimonial",
+      "name": "Testimonial",
+      "settings": [
+        {
+          "type": "checkbox",
+          "id": "show_stars",
+          "label": "Show stars",
+          "default": true
+        },
+        {
+          "type": "range",
+          "id": "rating",
+          "label": "Rating",
+          "min": 1,
+          "max": 5,
+          "step": 1,
+          "default": 5
+        },
+        {
+          "type": "textarea",
+          "id": "quote",
+          "label": "Quote",
+          "default": "Super comfy, super slay, and they last so well. NailHandy's attention to detail is incredible, & customer care is top-tier."
+        },
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Client image"
+        },
+        {
+          "type": "text",
+          "id": "author",
+          "label": "Client name",
+          "default": "Client name"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Testimonials",
+      "category": "Custom",
+      "blocks": [
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "Super comfy, super slay, and they last so well. NailHandy's attention to detail is incredible, & customer care is top-tier.",
+            "author": "Lawrence L. Jones"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "These are so adorable, I get compliments on them every single day! Definitely looking forward to getting another set!",
+            "author": "Meckdom Mery"
+          }
+        },
+        {
+          "type": "testimonial",
+          "settings": {
+            "quote": "I am gagged beyond comprehension. These nails were worth every single cent, they’re exactly like the pictures and just so beautiful in person.",
+            "author": "Augusta Wind"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}
+
+

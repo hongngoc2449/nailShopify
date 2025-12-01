@@ -1,0 +1,612 @@
+
+{% liquid
+  assign max_items = section.settings.max_products
+  assign collection_list = section.settings.collection_list
+  assign default_collection = collection_list.first
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="
+    popular-product-section
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    spacing-style
+    gap-style
+  "
+  style="
+    {% render 'spacing-style', settings: section.settings %}
+    {% render 'gap-style', value: section.settings.gap %}
+  "
+  data-section-id="{{ section.id }}"
+>
+  {%- comment -%} Title Section {%- endcomment -%}
+  {% if section.settings.title != blank %}
+    <div class="popular-product-section__header">
+      <h2 class="popular-product-section__title">{{ section.settings.title }}</h2>
+    </div>
+  {% endif %}
+
+  {%- comment -%} Collection Tabs {%- endcomment -%}
+  {% if collection_list != blank and collection_list.size > 0 %}
+    <div class="popular-product-section__collections">
+      <div class="popular-product-collections-tabs">
+        {% for collection in collection_list %}
+          <button
+            type="button"
+            class="popular-product-collections-tab{% if forloop.first %} active{% endif %}"
+            data-collection-id="{{ collection.id }}"
+            data-collection-handle="{{ collection.handle }}"
+            aria-label="{{ collection.title }}"
+          >
+            {{ collection.title }}
+          </button>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  {%- comment -%} Products Grid {%- endcomment -%}
+  <div class="popular-product-section__products">
+    {% if collection_list != blank and collection_list.size > 0 %}
+      {% for collection in collection_list %}
+        <div
+          class="popular-product-collection-products{% unless forloop.first %} hidden{% endunless %}"
+          data-collection-id="{{ collection.id }}"
+          data-collection-handle="{{ collection.handle }}"
+        >
+          {% capture list_items %}
+            {% if collection.products_count > 0 %}
+              {% for product in collection.products limit: max_items %}
+                <div class="resource-list__item">
+                  {% # theme-check-disable UniqueStaticBlockId %}
+                    {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
+                  {% # theme-check-enable UniqueStaticBlockId %}
+                </div>
+                {% unless forloop.last %}
+                  <!--@list/split-->
+                {% endunless %}
+              {% endfor %}
+            {% else %}
+              {% for i in (1..max_items) %}
+                <div class="resource-list__item">
+                  {% # theme-check-disable UniqueStaticBlockId %}
+                    {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
+                  {% # theme-check-enable UniqueStaticBlockId %}
+                </div>
+                {% unless forloop.last %}
+                  <!--@list/split-->
+                {% endunless %}
+              {% endfor %}
+            {% endif %}
+          {% endcapture %}
+
+          {% liquid
+            assign list_items_array = list_items | strip | split: '<!--@list/split-->'
+          %}
+
+          {% render 'resource-list',
+            list_items: list_items,
+            list_items_array: list_items_array,
+            settings: section.settings,
+            slide_count: max_items,
+            content_type: 'products',
+            test_id: 'popular-product-grid'
+          %}
+        </div>
+      {% endfor %}
+    {% else %}
+      {%- comment -%} Fallback: Show placeholder products {%- endcomment -%}
+      {% capture list_items %}
+        {% for i in (1..max_items) %}
+          <div class="resource-list__item">
+            {% # theme-check-disable UniqueStaticBlockId %}
+              {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
+            {% # theme-check-enable UniqueStaticBlockId %}
+          </div>
+          {% unless forloop.last %}
+            <!--@list/split-->
+          {% endunless %}
+        {% endfor %}
+      {% endcapture %}
+
+      {% liquid
+        assign list_items_array = list_items | strip | split: '<!--@list/split-->'
+      %}
+
+      {% render 'resource-list',
+        list_items: list_items,
+        list_items_array: list_items_array,
+        settings: section.settings,
+        slide_count: max_items,
+        content_type: 'products',
+        test_id: 'popular-product-grid'
+      %}
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .popular-product-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .popular-product-section__header {
+    text-align: center;
+    width: 100%;
+  }
+
+  .popular-product-section__title {
+    margin: 0;
+    font-size: 2rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .popular-product-section__collections {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .popular-product-collections-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .popular-product-collections-tab {
+    padding: 12px 24px;
+    border: none;
+    background: var(--color-background);
+    color: var(--color-foreground);
+    cursor: pointer;
+    border-radius: 8px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    min-width: fit-content;
+  }
+
+  .popular-product-collections-tab:hover:not(.active) {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  .popular-product-collections-tab.active {
+    background: var(--color-foreground);
+    color: var(--color-background);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+  }
+
+  .popular-product-collection-products {
+    animation: fadeIn 0.3s ease;
+  }
+
+  .popular-product-collection-products.hidden {
+    display: none;
+  }
+
+  @keyframes fadeIn {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .popular-product-section__title {
+      font-size: 1.5rem;
+    }
+
+    .popular-product-collections-tabs {
+      gap: 8px;
+    }
+
+    .popular-product-collections-tab {
+      padding: 10px 16px;
+      font-size: 0.8125rem;
+      border-radius: 6px;
+    }
+  }
+{% endstylesheet %}
+
+{% javascript %}
+  (function() {
+    // Find section by class instead of ID
+    function initPopularProductSection() {
+      const section = document.querySelector('.popular-product-section[data-section-id]');
+      
+      if (!section) return;
+
+      const tabs = section.querySelectorAll('.popular-product-collections-tab');
+      const productContainers = section.querySelectorAll('.popular-product-collection-products');
+
+      if (tabs.length === 0 || productContainers.length === 0) return;
+
+      function switchCollection(collectionId) {
+        if (!collectionId) return;
+        
+        // Update active tab
+        tabs.forEach(tab => {
+          const tabId = tab.dataset.collectionId;
+          if (tabId === collectionId) {
+            tab.classList.add('active');
+          } else {
+            tab.classList.remove('active');
+          }
+        });
+
+        // Show/hide product containers
+        productContainers.forEach(container => {
+          const containerId = container.dataset.collectionId;
+          if (containerId === collectionId) {
+            container.classList.remove('hidden');
+          } else {
+            container.classList.add('hidden');
+          }
+        });
+      }
+
+      // Use event delegation on the section
+      section.addEventListener('click', function(e) {
+        const tab = e.target.closest('.popular-product-collections-tab');
+        
+        if (tab) {
+          e.preventDefault();
+          e.stopPropagation();
+          const collectionId = tab.dataset.collectionId;
+          
+          if (collectionId) {
+            switchCollection(collectionId);
+          }
+        }
+      });
+    }
+
+    // Initialize on DOM ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPopularProductSection);
+    } else {
+      initPopularProductSection();
+    }
+
+    // Re-initialize when section is loaded via AJAX (Shopify theme editor)
+    document.addEventListener('shopify:section:load', function(event) {
+      setTimeout(initPopularProductSection, 100);
+    });
+  })();
+{% endjavascript %}
+
+{% schema %}
+{
+  "name": "Popular Products",
+  "class": "popular-product-section",
+  "settings": [
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "Popular Products"
+    },
+    {
+      "type": "select",
+      "id": "title_alignment",
+      "label": "Title Alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "collection_list",
+      "id": "collection_list",
+      "label": "Collections",
+      "info": "Select collections to display products from"
+    },
+    {
+      "type": "range",
+      "id": "max_products",
+      "label": "Maximum Products",
+      "min": 1,
+      "max": 16,
+      "step": 1,
+      "default": 4
+    },
+    {
+      "type": "select",
+      "id": "layout_type",
+      "label": "Layout Type",
+      "options": [
+        {
+          "value": "grid",
+          "label": "Grid"
+        },
+        {
+          "value": "carousel",
+          "label": "Carousel"
+        },
+        {
+          "value": "editorial",
+          "label": "Editorial"
+        }
+      ],
+      "default": "grid"
+    },
+    {
+      "type": "checkbox",
+      "id": "carousel_on_mobile",
+      "label": "Carousel on Mobile",
+      "default": false,
+      "visible_if": "{{ section.settings.layout_type != 'carousel' }}"
+    },
+    {
+      "type": "range",
+      "id": "columns",
+      "label": "Columns",
+      "min": 1,
+      "max": 8,
+      "step": 1,
+      "default": 4,
+      "visible_if": "{{ section.settings.layout_type != 'editorial' }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_columns",
+      "label": "Mobile Columns",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "2",
+      "visible_if": "{{ section.settings.layout_type == 'grid' and section.settings.carousel_on_mobile == false }}"
+    },
+    {
+      "type": "select",
+      "id": "mobile_card_size",
+      "label": "Mobile Card Size",
+      "options": [
+        {
+          "value": "60cqw",
+          "label": "1"
+        },
+        {
+          "value": "44cqw",
+          "label": "2"
+        }
+      ],
+      "default": "60cqw",
+      "visible_if": "{{ section.settings.layout_type == 'carousel' or section.settings.carousel_on_mobile == true }}"
+    },
+    {
+      "type": "range",
+      "id": "columns_gap",
+      "label": "Horizontal Gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 8,
+      "visible_if": "{{ section.settings.layout_type == 'grid' or section.settings.layout_type == 'carousel' }}"
+    },
+    {
+      "type": "range",
+      "id": "rows_gap",
+      "label": "Vertical Gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 8,
+      "visible_if": "{{ section.settings.layout_type == 'grid' }}"
+    },
+    {
+      "type": "header",
+      "content": "Section Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page"
+        },
+        {
+          "value": "full-width",
+          "label": "Full"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "range",
+      "id": "gap",
+      "label": "Gap",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 12
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color Scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 0
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@theme"
+    },
+    {
+      "type": "@app"
+    },
+    {
+      "type": "_divider"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Popular Products",
+      "category": "Products",
+      "settings": {
+        "title": "Popular Products",
+        "title_alignment": "center",
+        "max_products": 4,
+        "layout_type": "grid",
+        "carousel_on_mobile": false,
+        "columns": 4,
+        "mobile_columns": "2",
+        "columns_gap": 8,
+        "rows_gap": 8,
+        "section_width": "page-width",
+        "gap": 12,
+        "color_scheme": "scheme-1",
+        "padding-block-start": 48,
+        "padding-block-end": 48
+      },
+      "blocks": {
+        "static-product-card": {
+          "type": "_product-card",
+          "name": "Product Card",
+          "static": true,
+          "settings": {
+            "product_card_gap": 4,
+            "inherit_color_scheme": true,
+            "color_scheme": "",
+            "border": "none",
+            "border_width": 1,
+            "border_opacity": 100,
+            "border_radius": 0,
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "product-card-gallery": {
+              "type": "_product-card-gallery",
+              "name": "Product Card Media",
+              "settings": {
+                "image_ratio": "adapt",
+                "border": "none",
+                "border_width": 1,
+                "border_opacity": 100,
+                "border_radius": 0,
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              }
+            },
+            "product_title": {
+              "type": "product-title",
+              "name": "Product Title",
+              "settings": {
+                "width": "100%",
+                "max_width": "normal",
+                "alignment": "left",
+                "type_preset": "rte",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "wrap": "pretty",
+                "color": "var(--color-foreground)",
+                "background": false,
+                "background_color": "#00000026",
+                "corner_radius": 0,
+                "padding-block-start": 4,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              }
+            },
+            "price": {
+              "type": "price",
+              "name": "Product Price",
+              "settings": {
+                "show_sale_price_first": true,
+                "show_installments": false,
+                "show_tax_info": false,
+                "type_preset": "h6",
+                "width": "100%",
+                "alignment": "left",
+                "font": "var(--font-body--family)",
+                "font_size": "1rem",
+                "line_height": "normal",
+                "letter_spacing": "normal",
+                "case": "none",
+                "color": "var(--color-foreground)",
+                "padding-block-start": 0,
+                "padding-block-end": 0,
+                "padding-inline-start": 0,
+                "padding-inline-end": 0
+              }
+            }
+          },
+          "block_order": ["product-card-gallery", "product_title", "price"]
+        }
+      },
+      "block_order": []
+    }
+  ]
+}
+{% endschema %}
+

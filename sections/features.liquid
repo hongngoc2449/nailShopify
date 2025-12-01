@@ -1,0 +1,384 @@
+<div class="features-section section color-{{ section.settings.color_scheme }}">
+  <div class="section-content-wrapper spacing-style" style="{% render 'spacing-style', settings: section.settings %}">
+    {% if section.blocks.size > 0 %}
+      <div class="features-section__grid" style="gap: {{ section.settings.gap }}px;">
+        {% for block in section.blocks %}
+          <div class="features-section__item" {{ block.shopify_attributes }}>
+            {%- liquid
+              assign feature_link = ''
+              if block.settings.collection != blank
+                assign feature_link = block.settings.collection.url
+              elsif block.settings.link != blank
+                assign feature_link = block.settings.link
+              endif
+            -%}
+
+            {% if feature_link != blank %}
+              <a href="{{ feature_link }}" class="features-section__link">
+            {% endif %}
+
+            <div class="features-section__content">
+              <div class="features-section__icon">
+                {% render 'icon-or-image'
+                  ,
+ icon: block.settings.icon
+                  ,
+ image_upload: block.settings.image_upload
+                  ,
+ width: block.settings.icon_size
+                  ,
+ class_name: 'features-section__icon-element'
+                %}
+              </div>
+
+              <div class="features-section__text">
+                {% if block.settings.title != blank %}
+                  <h3 class="features-section__title">{{ block.settings.title }}</h3>
+                {% endif %}
+
+                {% if block.settings.description != blank %}
+                  <p class="features-section__description">{{ block.settings.description }}</p>
+                {% endif %}
+              </div>
+            </div>
+
+            {% if feature_link != blank %}
+              </a>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+{% stylesheet %}
+  .features-section {
+    position: relative;
+  }
+
+  .features-section::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background-color: rgb(var(--color-border-rgb) / 0.3);
+  }
+
+  .features-section__grid {
+    display: grid;
+    grid-template-columns: repeat(1, 1fr);
+    align-items: start;
+    padding-top: 40px;
+  }
+
+  @media screen and (min-width: 750px) {
+    .features-section__grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  .features-section__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .features-section__link {
+    text-decoration: none;
+    color: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    width: 100%;
+    transition: opacity 0.2s ease;
+  }
+
+  .features-section__link:hover {
+    opacity: 0.8;
+  }
+
+  .features-section__content {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .features-section__icon {
+    margin-bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .features-section__text {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+
+  .features-section__icon-element {
+    width: 48px;
+    height: 48px;
+    color: rgb(var(--color-foreground));
+  }
+
+  .features-section__icon-element svg {
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  /* Some icons use fill instead of stroke */
+  .features-section__icon-element svg path[fill] {
+    fill: currentColor;
+    stroke: none;
+  }
+
+  .features-section__icon-element img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .features-section__title {
+    font-size: 1rem;
+    font-weight: 700;
+    margin: 0 0 4px;
+    line-height: 1.4;
+    color: rgb(var(--color-foreground));
+  }
+
+  .features-section__description {
+    font-size: 0.875rem;
+    font-weight: 400;
+    margin: 0;
+    line-height: 1.5;
+    color: rgb(var(--color-foreground) / 0.7);
+  }
+
+  @media screen and (max-width: 749px) {
+    .features-section__grid {
+      padding-top: 24px;
+      display: flex;
+      flex-direction: row;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      padding-inline: 10%;
+      scroll-padding-inline: 10%;
+    }
+
+    .features-section__item {
+      min-width: 80%;
+      scroll-snap-align: center;
+    }
+
+    .features-section__icon svg,
+    .features-section__icon-img {
+      width: 40px;
+      height: 40px;
+    }
+
+    .features-section__title {
+      font-size: 0.9375rem;
+    }
+
+    .features-section__description {
+      font-size: 0.8125rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+  {
+    "name": "Features",
+    "tag": "section",
+    "class": "section-wrapper",
+    "settings": [
+      {
+        "type": "select",
+        "id": "section_width",
+        "label": "Section width",
+        "options": [
+          {
+            "value": "page-width",
+            "label": "Page width"
+          }, {
+            "value": "full-width",
+            "label": "Full width"
+          }
+        ],
+        "default": "page-width"
+      },
+      {
+        "type": "range",
+        "id": "gap",
+        "label": "Gap between items",
+        "min": 0,
+        "max": 100,
+        "step": 4,
+        "unit": "px",
+        "default": 32
+      },
+      {
+        "type": "color_scheme",
+        "id": "color_scheme",
+        "label": "Color scheme",
+        "default": "scheme-1"
+      },
+      {
+        "type": "range",
+        "id": "padding-block-start",
+        "label": "Padding top",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 40
+      }, {
+        "type": "range",
+        "id": "padding-block-end",
+        "label": "Padding bottom",
+        "min": 0,
+        "max": 100,
+        "step": 1,
+        "unit": "px",
+        "default": 40
+      }
+    ],
+    "blocks": [
+      {
+        "type": "feature",
+        "name": "Feature",
+        "settings": [
+          {
+            "type": "select",
+            "id": "icon",
+            "label": "Icon",
+            "options": [
+              {
+                "value": "none",
+                "label": "None"
+              },
+              {
+                "value": "truck",
+                "label": "Truck"
+              },
+              {
+                "value": "return",
+                "label": "Return"
+              },
+              {
+                "value": "price_tag",
+                "label": "Price Tag"
+              }, {
+                "value": "chat_bubble",
+                "label": "Chat Bubble"
+              }, {
+                "value": "lock",
+                "label": "Lock"
+              }, {
+                "value": "star",
+                "label": "Star"
+              }, {
+                "value": "heart",
+                "label": "Heart"
+              }, {
+                "value": "check_box",
+                "label": "Check Box"
+              }, {
+                "value": "plane",
+                "label": "Plane"
+              }
+            ],
+            "default": "truck"
+          },
+          {
+            "type": "image_picker",
+            "id": "image_upload",
+            "label": "Custom icon image",
+            "info": "If uploaded, this will override the selected icon"
+          },
+          {
+            "type": "range",
+            "id": "icon_size",
+            "label": "Icon size",
+            "min": 24,
+            "max": 80,
+            "step": 2,
+            "unit": "px",
+            "default": 48
+          },
+          {
+            "type": "text",
+            "id": "title",
+            "label": "Title",
+            "default": "Feature Title"
+          }, {
+            "type": "text",
+            "id": "description",
+            "label": "Description",
+            "default": "Feature description text"
+          }, {
+            "type": "collection",
+            "id": "collection",
+            "label": "Collection",
+            "info": "Select a collection to link to. If both collection and link are set, collection will be used."
+          }, {
+            "type": "url",
+            "id": "link",
+            "label": "Link",
+            "info": "Alternative link if collection is not set"
+          }
+        ]
+      }
+    ],
+    "presets": [
+      {
+        "name": "Features",
+        "category": "Custom",
+        "blocks": [
+          {
+            "type": "feature",
+            "settings": {
+              "icon": "truck",
+              "title": "Worldwide Shipping",
+              "description": "For all Orders Over $100"
+            }
+          }, {
+            "type": "feature",
+            "settings": {
+              "icon": "return",
+              "title": "Money Back Guarantee",
+              "description": "Guarantee Within 30 Days"
+            }
+          }, {
+            "type": "feature",
+            "settings": {
+              "icon": "price_tag",
+              "title": "Offers And Discounts",
+              "description": "Back Returns In 7 Days"
+            }
+          }, {
+            "type": "feature",
+            "settings": {
+              "icon": "chat_bubble",
+              "title": "24/7 Support Services",
+              "description": "Contact us Anytime"
+            }
+          }
+        ]
+      }
+    ]
+  }
+{% endschema %}

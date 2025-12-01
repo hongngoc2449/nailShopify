@@ -1,0 +1,297 @@
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<div
+  class="
+    dual-banner
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    spacing-style
+  "
+  style="{% render 'spacing-style', settings: section.settings %}"
+>
+  <div class="dual-banner__grid">
+    {%- if section.settings.image_1 != blank -%}
+      {%- assign banner_1_link = section.settings.link_1 -%}
+      <div class="dual-banner__item dual-banner__item--left">
+        {%- if banner_1_link != blank -%}
+          <a href="{{ banner_1_link }}" class="dual-banner__link">
+        {%- endif -%}
+          <div class="dual-banner__media">
+            {{
+              section.settings.image_1
+              | image_url: width: 2000
+              | image_tag:
+                loading: 'lazy',
+                class: 'dual-banner__image',
+                alt: section.settings.alt_1 | default: section.settings.heading_1
+            }}
+            <div class="dual-banner__overlay">
+              <div class="dual-banner__text">
+                {% if section.settings.heading_1 != blank %}
+                  <h3 class="dual-banner__heading">{{ section.settings.heading_1 }}</h3>
+                {% endif %}
+                {% if section.settings.subheading_1 != blank %}
+                  <p class="dual-banner__subheading">{{ section.settings.subheading_1 }}</p>
+                {% endif %}
+                {% if banner_1_link != blank %}
+                  <span class="dual-banner__cta">SHOP NOW</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {%- if banner_1_link != blank -%}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.image_2 != blank -%}
+      {%- assign banner_2_link = section.settings.link_2 -%}
+      <div class="dual-banner__item dual-banner__item--right">
+        {%- if banner_2_link != blank -%}
+          <a href="{{ banner_2_link }}" class="dual-banner__link">
+        {%- endif -%}
+          <div class="dual-banner__media">
+            {{
+              section.settings.image_2
+              | image_url: width: 2000
+              | image_tag:
+                loading: 'lazy',
+                class: 'dual-banner__image',
+                alt: section.settings.alt_2 | default: section.settings.heading_2
+            }}
+            <div class="dual-banner__overlay">
+              <div class="dual-banner__text">
+                {% if section.settings.heading_2 != blank %}
+                  <h3 class="dual-banner__heading">{{ section.settings.heading_2 }}</h3>
+                {% endif %}
+                {% if section.settings.subheading_2 != blank %}
+                  <p class="dual-banner__subheading">{{ section.settings.subheading_2 }}</p>
+                {% endif %}
+                {% if banner_2_link != blank %}
+                  <span class="dual-banner__cta">SHOP NOW</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        {%- if banner_2_link != blank -%}
+          </a>
+        {%- endif -%}
+      </div>
+    {%- endif -%}
+  </div>
+</div>
+
+{% stylesheet %}
+  .dual-banner__grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .dual-banner__item {
+    position: relative;
+  }
+
+  .dual-banner__link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .dual-banner__media {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .dual-banner__image {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .dual-banner__overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding-inline: clamp(8px, 3vw, 32px);
+    padding-block-start: clamp(24px, 10vh, 96px);
+  }
+
+  .dual-banner__text {
+    max-width: 55%;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    color: rgb(var(--color-foreground));
+  }
+
+  .dual-banner__heading {
+    margin: 0;
+    font-size: 2.1rem;
+    font-weight: 700;
+  }
+
+  .dual-banner__subheading {
+    margin: 0;
+    font-size: 1rem;
+    opacity: 0.85;
+  }
+
+  .dual-banner__cta {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-decoration: underline;
+  }
+
+  .dual-banner__media:hover .dual-banner__image,
+  .dual-banner__link:hover .dual-banner__image {
+    transform: scale(1.05);
+  }
+
+  @media screen and (min-width: 750px) {
+    .dual-banner__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .dual-banner__heading {
+      font-size: 2.4rem;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Dual banner",
+  "tag": "section",
+  "class": "section-wrapper",
+  "settings": [
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Section width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Left banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_1",
+      "label": "Left image"
+    },
+    {
+      "type": "text",
+      "id": "heading_1",
+      "label": "Left heading",
+      "default": "Y2K Collection"
+    },
+    {
+      "type": "text",
+      "id": "subheading_1",
+      "label": "Left subheading",
+      "default": "Gothic/Sparkle"
+    },
+    {
+      "type": "text",
+      "id": "alt_1",
+      "label": "Left image alt text"
+    },
+    {
+      "type": "url",
+      "id": "link_1",
+      "label": "Left banner link"
+    },
+    {
+      "type": "header",
+      "content": "Right banner"
+    },
+    {
+      "type": "image_picker",
+      "id": "image_2",
+      "label": "Right image"
+    },
+    {
+      "type": "text",
+      "id": "heading_2",
+      "label": "Right heading",
+      "default": "Noir Allure"
+    },
+    {
+      "type": "text",
+      "id": "subheading_2",
+      "label": "Right subheading",
+      "default": "Classic Style"
+    },
+    {
+      "type": "text",
+      "id": "alt_2",
+      "label": "Right image alt text"
+    },
+    {
+      "type": "url",
+      "id": "link_2",
+      "label": "Right banner link"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Padding top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Padding bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 40
+    }
+  ],
+  "presets": [
+    {
+      "name": "Dual banner",
+      "category": "Custom"
+    }
+  ]
+}
+{% endschema %}
+
+
