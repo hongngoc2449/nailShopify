@@ -1,5 +1,3 @@
-
-
 {% liquid
   assign order = 'logo,menu,localization,search,mobile_search,actions'
 
@@ -75,6 +73,12 @@
       else
         assign order = 'logo,search,localization,menu,mobile_search,actions'
       endif
+    elsif section.settings.search_position == 'center'
+      if shop.customer_accounts_enabled
+        assign order = 'mobile_search,logo,localization,search,menu,actions'
+      else
+        assign order = 'logo,localization,search,menu,mobile_search,actions'
+      endif
     else
       if shop.customer_accounts_enabled
         assign order = 'mobile_search,logo,localization,menu,search,actions'
@@ -89,11 +93,24 @@
       else
         assign order = 'logo,search,menu,localization,mobile_search,actions'
       endif
+    elsif section.settings.search_position == 'center'
+      if shop.customer_accounts_enabled
+        assign order = 'mobile_search,logo,menu,search,localization,actions'
+      else
+        assign order = 'logo,menu,search,localization,mobile_search,actions'
+      endif
     endif
   endif
-  capture search
-    render 'search', style: search_style, class: search_class
-  endcapture
+  # Use search bar for desktop center position, icon for other positions
+  if section.settings.search_position == 'center'
+    capture search
+      render 'search', variant: 'bar', style: search_style, class: search_class
+    endcapture
+  else
+    capture search
+      render 'search', style: search_style, class: search_class
+    endcapture
+  endif
 
   # Skip mobile search under specific conditions:
   # Always render if search_row is bottom
@@ -128,6 +145,9 @@
 
   assign bottom_row_blocks = ''
 
+  # Always add menu dropdown button to bottom row left
+  assign bottom_row_blocks = bottom_row_blocks | append: 'menu_dropdown,'
+
   if section.settings.menu_row == 'bottom'
     assign bottom_row_blocks = bottom_row_blocks | append: 'menu,'
   endif
@@ -145,6 +165,11 @@
   endif
 
   assign bottom_row_blocks = bottom_row_blocks | split: ',' | compact
+
+  # Capture menu dropdown button with section context
+  capture menu_dropdown
+    render 'menu-dropdown-button', section: section
+  endcapture
 
   if section.settings.section_height == 'compact'
     assign header_height_class = ' header--compact'
@@ -240,7 +265,8 @@
         actions: actions,
         localization: localization_markup,
         search: search,
-        mobile_search: mobile_search
+        mobile_search: mobile_search,
+        menu_dropdown: menu_dropdown
       %}
     {% endcapture %}
 
@@ -409,10 +435,18 @@
     background-color: var(--header-bg-color, var(--color-background));
   }
 
-  .header__row--top:not(.divider--page-width),
-  .header__row--top.divider--page-width .header__columns,
+  /* Add shadow when scrolled */
+  .header[data-scroll-direction='down'] .header__row--bottom,
+  .header[data-scroll-direction='up'] .header__row--bottom {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  }
+
+  .header__row--top {
+    border-bottom: var(--border-bottom-width) solid #d6d5d5ff;
+  }
+
   .header__row--bottom {
-    border-bottom: var(--border-bottom-width) solid var(--color-border);
+    border-bottom: var(--border-bottom-width) solid #d6d5d5ff;
   }
 
   @media screen and (max-width: 749px) {
@@ -450,9 +484,16 @@
   .header__column--center {
     justify-content: center;
     grid-area: center;
+    min-width: 0; /* Allow flex items to shrink below content size */
 
     header-menu:only-child .overflow-menu::part(list) {
       justify-content: center;
+    }
+
+    /* Allow search bar to expand fully */
+    .header-search-bar {
+      width: 100%;
+      max-width: 100%;
     }
   }
 
@@ -486,6 +527,13 @@
       --header-center: auto;
       --header-left: minmax(max-content, 1fr);
       --header-right: minmax(max-content, 1fr);
+    }
+
+    /* If search bar is in center column, give it more space */
+    &:has(.header__column--center .header-search-bar) {
+      --header-center: minmax(400px, 2fr);
+      --header-left: minmax(max-content, 0.5fr);
+      --header-right: minmax(max-content, 0.5fr);
     }
 
     /* If there is no center column, make the column the menu is in grow eagerly */
@@ -596,6 +644,11 @@
   .header__columns {
     --padding-block-start: var(--header-padding);
     --padding-block-end: var(--header-padding);
+  }
+
+  .header__row--top .header__columns {
+    --padding-block-start: var(--padding-xl);
+    --padding-block-end: var(--padding-xl);
   }
 
   .header:not(.header--compact) .header__row--bottom {
@@ -744,6 +797,10 @@
         {
           "value": "left",
           "label": "t:options.left"
+        },
+        {
+          "value": "center",
+          "label": "t:options.center"
         },
         {
           "value": "right",

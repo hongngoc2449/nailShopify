@@ -1,0 +1,504 @@
+{%- doc -%}
+  Renders a dropdown menu that appears below the menu button.
+
+  @param {object} linklist - The menu linklist to render
+{%- enddoc -%}
+
+{% liquid
+  assign menu = linklist | default: linklists['main-menu']
+
+  # Fallback to all collections if settings are empty (for testing)
+  if collections_list == blank or collections_list.size == 0
+    assign collections_list = collections
+  endif
+%}
+
+<div class="menu-dropdown" id="menu-dropdown" data-menu-dropdown>
+  <div class="menu-dropdown__panel">
+    {%- comment -%} Menu Items {%- endcomment -%}
+    <nav class="menu-dropdown__navigation">
+      <ul class="menu-dropdown__list" role="list">
+        {%- for link in menu.links -%}
+          {% liquid
+            assign has_submenu = false
+            if link.links.size > 0
+              assign has_submenu = true
+            elsif forloop.index == 3 and collections_list.size > 0
+              assign has_submenu = true
+            endif
+
+            # Check for badges/tags in link title or metafields
+            assign link_title = link.title
+            assign badge_type = ''
+            assign badge_text = ''
+
+            # Add badges to first two items
+            if forloop.index == 1
+              assign badge_type = 'hot'
+              assign badge_text = 'HOT'
+            elsif forloop.index == 2
+              assign badge_type = 'new'
+              assign badge_text = 'NEW'
+              # Simple badge detection - can be enhanced with metafields
+            elsif link_title contains '[New]' or link_title contains '[NEW]'
+              assign badge_type = 'new'
+              assign badge_text = 'New'
+              assign link_title = link_title | remove: '[New]' | remove: '[NEW]' | strip
+            elsif link_title contains '[Hot]' or link_title contains '[HOT]'
+              assign badge_type = 'hot'
+              assign badge_text = 'Hot'
+              assign link_title = link_title | remove: '[Hot]' | remove: '[HOT]' | strip
+            endif
+          %}
+
+          <!--
+            DEBUG: Item {{ forloop.index }} - has_submenu: {{ has_submenu }}, collections_list.size: {{ collections_list.size }}
+          -->
+
+          <li class="menu-dropdown__item{% if has_submenu %} menu-dropdown__item--has-submenu{% endif %}">
+            <a
+              href="{{ link.url }}"
+              class="menu-dropdown__link{% if link.active %} menu-dropdown__link--active{% endif %}"
+              {% if has_submenu %}
+                data-menu-submenu-trigger
+                aria-expanded="false"
+              {% endif %}
+            >
+              <span class="menu-dropdown__link-text">{{ link_title }}</span>
+
+              {%- if badge_type != blank -%}
+                <span class="menu-dropdown__badge menu-dropdown__badge--{{ badge_type }}">
+                  {{ badge_text }}
+                </span>
+              {%- endif -%}
+
+              {%- if forloop.index == 3 -%}
+                <span class="menu-dropdown__arrow svg-wrapper">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              {%- elsif has_submenu -%}
+                <span class="menu-dropdown__arrow svg-wrapper">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M4.5 3L7.5 6L4.5 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </span>
+              {%- endif -%}
+            </a>
+
+            {%- if forloop.index == 3 and collections_list.size > 0 -%}
+              <div class="menu-dropdown__submenu menu-dropdown__submenu--collections" data-menu-submenu>
+                <div class="menu-dropdown__submenu-content">
+                  <ul class="menu-dropdown__submenu-list" role="list">
+                    {% for collection in collections_list %}
+                      <li class="menu-dropdown__submenu-item">
+                        <a href="{{ collection.url }}" class="menu-dropdown__submenu-link">
+                          <span class="menu-dropdown__submenu-link-text">{{ collection.title }}</span>
+                          {%- if forloop.index == 1 -%}
+                            <span class="menu-dropdown__badge menu-dropdown__badge--hot">HOT</span>
+                          {%- elsif forloop.index == 2 -%}
+                            <span class="menu-dropdown__badge menu-dropdown__badge--new">NEW</span>
+                          {%- endif -%}
+                        </a>
+                      </li>
+                    {% endfor %}
+                  </ul>
+                </div>
+              </div>
+            {%- elsif has_submenu -%}
+              <div class="menu-dropdown__submenu" data-menu-submenu>
+                <div class="menu-dropdown__submenu-content">
+                  <ul class="menu-dropdown__submenu-list" role="list">
+                    {%- for child_link in link.links -%}
+                      {% liquid
+                        assign child_badge_type = ''
+                        assign child_badge_text = ''
+                        assign child_title = child_link.title
+
+                        if child_title contains '[New]' or child_title contains '[NEW]'
+                          assign child_badge_type = 'new'
+                          assign child_badge_text = 'New'
+                          assign child_title = child_title | remove: '[New]' | remove: '[NEW]' | strip
+                        elsif child_title contains '[Hot]' or child_title contains '[HOT]'
+                          assign child_badge_type = 'hot'
+                          assign child_badge_text = 'Hot'
+                          assign child_title = child_title | remove: '[Hot]' | remove: '[HOT]' | strip
+                        endif
+                      %}
+                      <li class="menu-dropdown__submenu-item">
+                        <a
+                          href="{{ child_link.url }}"
+                          class="menu-dropdown__submenu-link{% if child_link.active %} menu-dropdown__submenu-link--active{% endif %}"
+                        >
+                          <span class="menu-dropdown__submenu-link-text">{{ child_title }}</span>
+                          {%- if child_badge_type != blank -%}
+                            <span class="menu-dropdown__badge menu-dropdown__badge--{{ child_badge_type }}">
+                              {{ child_badge_text }}
+                            </span>
+                          {%- endif -%}
+                        </a>
+                      </li>
+                    {%- endfor -%}
+                  </ul>
+                </div>
+              </div>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+  </div>
+</div>
+
+{% stylesheet %}
+  .menu-dropdown {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    min-width: 280px;
+    background-color: #ffffff;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 4px;
+    z-index: var(--layer-header-menu, 1000);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+    margin-top: 8px;
+  }
+
+  .menu-dropdown[data-open='true'] {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .menu-dropdown__panel {
+    padding: var(--padding-md, 12px) 0;
+  }
+
+  .menu-dropdown__navigation {
+    max-height: 70vh;
+    overflow-y: auto;
+  }
+
+  .menu-dropdown__list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .menu-dropdown__item {
+    border-bottom: 1px solid var(--color-border, #f0f0f0);
+  }
+
+  .menu-dropdown__item:last-child {
+    border-bottom: none;
+  }
+
+  .menu-dropdown__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--padding-md, 14px) var(--padding-lg, 20px);
+    text-decoration: none;
+    color: var(--color-foreground, #000);
+    font-size: 0.9375rem;
+    transition: background-color 0.2s ease;
+    position: relative;
+  }
+
+  .menu-dropdown__link:hover {
+    background-color: #f5f5f5;
+  }
+
+  .menu-dropdown__link--active {
+    font-weight: 500;
+  }
+
+  .menu-dropdown__link-text {
+    flex: 1;
+  }
+
+  .menu-dropdown__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 0.625rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-left: var(--gap-xs, 8px);
+    line-height: 1.2;
+  }
+
+  .menu-dropdown__badge--new {
+    background-color: #ff2d2d;
+    color: #ffffff;
+  }
+
+  .menu-dropdown__badge--hot {
+    background-color: #1b27ff;
+    color: #ffffff;
+  }
+
+  .menu-dropdown__arrow {
+    width: 12px;
+    height: 12px;
+    margin-left: var(--gap-xs, 8px);
+    color: var(--color-foreground-muted, #666);
+    flex-shrink: 0;
+  }
+
+  .menu-dropdown__arrow svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .menu-dropdown__item--has-submenu .menu-dropdown__link {
+    cursor: pointer;
+  }
+
+  .menu-dropdown__link:not([href]) {
+    cursor: pointer;
+  }
+
+  .menu-dropdown__item--has-submenu:hover .menu-dropdown__submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .menu-dropdown__submenu {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    min-width: 280px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.08);
+    border-radius: 4px;
+    margin-left: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateX(-10px);
+    transition: opacity 0.2s ease, visibility 0.2s ease, transform 0.2s ease;
+    z-index: calc(var(--layer-header-menu, 1000) + 1);
+  }
+
+  .menu-dropdown__item[data-submenu-open='true'] .menu-dropdown__submenu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(0);
+  }
+
+  .menu-dropdown__submenu-content {
+    padding: var(--padding-md, 12px) 0;
+  }
+
+  .menu-dropdown__submenu-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .menu-dropdown__submenu-item {
+    border-bottom: 1px solid var(--color-border, #f0f0f0);
+  }
+
+  .menu-dropdown__submenu-item:last-child {
+    border-bottom: none;
+  }
+
+  .menu-dropdown__submenu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--padding-md, 14px) var(--padding-lg, 20px);
+    text-decoration: none;
+    color: var(--color-foreground, #000);
+    font-size: 0.9375rem;
+    transition: background-color 0.2s ease;
+  }
+
+  .menu-dropdown__submenu-link:hover {
+    background-color: #f5f5f5;
+  }
+
+  .menu-dropdown__submenu-link--active {
+    font-weight: 500;
+  }
+
+  .menu-dropdown__submenu-link-text {
+    flex: 1;
+  }
+
+  /* Collections submenu styling */
+  .menu-dropdown__submenu--collections {
+    min-width: 220px;
+  }
+
+  .menu-dropdown__submenu--collections .menu-dropdown__submenu-link {
+    padding: 10px 16px;
+    font-size: 0.875rem;
+  }
+
+  @media screen and (max-width: 749px) {
+    .menu-dropdown {
+      display: none;
+    }
+  }
+{% endstylesheet %}
+
+<script>
+  class MenuDropdown {
+    constructor() {
+      this.dropdown = document.querySelector('[data-menu-dropdown]');
+      this.button = document.querySelector('[data-menu-button]');
+      this.buttonWrapper = document.querySelector('.menu-dropdown-button-wrapper');
+      this.submenuTriggers = document.querySelectorAll('[data-menu-submenu-trigger]');
+      this.currentOpenItem = null;
+      this.hoverTimeout = null;
+
+      this.init();
+    }
+
+    init() {
+      if (!this.dropdown || !this.buttonWrapper) return;
+
+      // Handle hover on button wrapper
+      this.buttonWrapper.addEventListener('mouseenter', () => {
+        this.clearTimeout();
+        this.open();
+      });
+
+      this.buttonWrapper.addEventListener('mouseleave', () => {
+        this.clearTimeout();
+        this.hoverTimeout = setTimeout(() => {
+          this.close();
+        }, 200); // Small delay to allow moving to dropdown
+      });
+
+      // Handle hover on dropdown
+      this.dropdown.addEventListener('mouseenter', () => {
+        this.clearTimeout();
+        this.open();
+      });
+
+      this.dropdown.addEventListener('mouseleave', () => {
+        this.clearTimeout();
+        this.hoverTimeout = setTimeout(() => {
+          this.close();
+        }, 200);
+      });
+
+      // Handle submenu triggers with hover
+      this.submenuTriggers.forEach((trigger) => {
+        const item = trigger.closest('.menu-dropdown__item');
+
+        item.addEventListener('mouseenter', () => {
+          this.clearTimeout();
+          this.openSubmenu(item, trigger);
+        });
+
+        item.addEventListener('mouseleave', () => {
+          this.clearTimeout();
+          this.hoverTimeout = setTimeout(() => {
+            this.closeSubmenu(item, trigger);
+          }, 200);
+        });
+      });
+
+      // Keep click functionality as fallback
+      if (this.button) {
+        this.button.addEventListener('click', (e) => {
+          e.stopPropagation();
+          this.toggle();
+        });
+      }
+
+      // Close on escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.isOpen()) {
+          this.close();
+        }
+      });
+    }
+
+    clearTimeout() {
+      if (this.hoverTimeout) {
+        clearTimeout(this.hoverTimeout);
+        this.hoverTimeout = null;
+      }
+    }
+
+    open() {
+      if (this.dropdown) {
+        this.dropdown.setAttribute('data-open', 'true');
+        if (this.button) {
+          this.button.setAttribute('aria-expanded', 'true');
+        }
+      }
+    }
+
+    close() {
+      if (this.dropdown) {
+        this.dropdown.setAttribute('data-open', 'false');
+        if (this.button) {
+          this.button.setAttribute('aria-expanded', 'false');
+        }
+        this.closeAllSubmenus();
+      }
+    }
+
+    toggle() {
+      if (this.isOpen()) {
+        this.close();
+      } else {
+        this.open();
+      }
+    }
+
+    openSubmenu(item, trigger) {
+      if (!item) return;
+
+      // Close all other submenus
+      this.closeAllSubmenus();
+
+      item.setAttribute('data-submenu-open', 'true');
+      trigger.setAttribute('aria-expanded', 'true');
+      this.currentOpenItem = item;
+    }
+
+    closeSubmenu(item, trigger) {
+      if (!item) return;
+      item.setAttribute('data-submenu-open', 'false');
+      trigger.setAttribute('aria-expanded', 'false');
+      if (this.currentOpenItem === item) {
+        this.currentOpenItem = null;
+      }
+    }
+
+    closeAllSubmenus() {
+      this.submenuTriggers.forEach((trigger) => {
+        trigger.setAttribute('aria-expanded', 'false');
+      });
+
+      document.querySelectorAll('.menu-dropdown__item[data-submenu-open="true"]').forEach((item) => {
+        item.setAttribute('data-submenu-open', 'false');
+      });
+
+      this.currentOpenItem = null;
+    }
+
+    isOpen() {
+      return this.dropdown?.getAttribute('data-open') === 'true';
+    }
+  }
+
+  // Initialize menu dropdown
+  document.addEventListener('DOMContentLoaded', () => {
+    window.menuDropdown = new MenuDropdown();
+  });
+</script>

@@ -1,0 +1,87 @@
+{%- doc -%}
+  Renders a menu dropdown button with hamburger icon and "MENU" text for bottom row.
+{%- enddoc -%}
+
+<div class="menu-dropdown-button-wrapper" style="position: relative;">
+  <button
+    type="button"
+    class="menu-dropdown-button button-unstyled"
+    aria-label="Open menu"
+    aria-expanded="false"
+    data-menu-button
+  >
+    <span class="menu-dropdown-button__icon svg-wrapper">
+      {{ 'icon-menu.svg' | inline_asset_content }}
+    </span>
+    <span class="menu-dropdown-button__text">MENU</span>
+  </button>
+
+  {%- comment -%} Render dropdown menu {%- endcomment -%}
+  {% liquid
+    assign menu_linklist = linklists['main-menu']
+    assign collections_list = blank
+
+    if section and section.blocks
+      for block in section.blocks
+        if block.type == '_header-menu'
+          if block.settings.menu != blank
+            assign menu_linklist = block.settings.menu
+          endif
+          if block.settings.enable_custom_dropdown_item3 == true and block.settings.custom_collections_item3.size > 0
+            assign collections_list = block.settings.custom_collections_item3
+          endif
+          break
+        endif
+      endfor
+    endif
+  %}
+
+  {% render 'menu-dropdown', linklist: menu_linklist, collections_list: collections_list %}
+</div>
+
+{% stylesheet %}
+  .menu-dropdown-button {
+    display: flex;
+    align-items: center;
+    gap: var(--gap-xs, 8px);
+    padding: var(--padding-sm, 12px) var(--padding-md, 16px);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--color-foreground, #000);
+    font-family: var(--font-body--family);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: opacity 0.2s ease;
+  }
+
+  .menu-dropdown-button:hover {
+    opacity: 0.7;
+  }
+
+  .menu-dropdown-button__icon {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .menu-dropdown-button__icon svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  .menu-dropdown-button__text {
+    font-weight: 500;
+    letter-spacing: 0.05em;
+  }
+{% endstylesheet %}
+
+<script>
+  // Menu dropdown is now handled by hover in menu-dropdown.liquid
+  // Click functionality is kept as fallback in MenuDropdown class
+</script>

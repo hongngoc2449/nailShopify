@@ -16,15 +16,15 @@
           "type": "_product-media-gallery",
           "static": true,
           "settings": {
-            "media_presentation": "grid",
-            "media_columns": "two",
+            "media_presentation": "carousel",
+            "media_columns": "one",
             "image_gap": 4,
             "large_first_image": false,
-            "icons_style": "none",
-            "slideshow_controls_style": "counter",
+            "icons_style": "chevron_large",
+            "slideshow_controls_style": "thumbnails",
             "slideshow_mobile_controls_style": "dots",
-            "thumbnail_position": "right",
-            "thumbnail_width": 44,
+            "thumbnail_position": "left",
+            "thumbnail_width": 72,
             "aspect_ratio": "adapt",
             "constrain_to_viewport": true,
             "media_fit": "contain",
@@ -138,7 +138,7 @@
                     "show_sale_price_first": true,
                     "show_installments": false,
                     "show_tax_info": false,
-                    "type_preset": "paragraph",
+                    "type_preset": "h4",
                     "width": "100%",
                     "alignment": "left",
                     "font": "var(--font-body--family)",
@@ -163,8 +163,9 @@
             "divider_VJhene": {
               "type": "_divider",
               "name": "t:names.divider",
+              "disabled": true,
               "settings": {
-                "thickness": 1,
+                "thickness": 1.5,
                 "corner_radius": "square",
                 "width_percent": 100,
                 "padding-block-start": 0,
@@ -175,7 +176,7 @@
             "variant_picker_R3rGDr": {
               "type": "variant-picker",
               "settings": {
-                "variant_style": "buttons",
+                "variant_style": "dropdowns",
                 "show_swatches": false,
                 "alignment": "left",
                 "padding-block-start": 0,
@@ -223,6 +224,7 @@
             "text_aEtTtq": {
               "type": "text",
               "name": "Product description",
+              "disabled": true,
               "settings": {
                 "text": "{{ closest.product.description }}",
                 "width": "100%",
@@ -264,7 +266,21 @@
         "gap": 48,
         "color_scheme": "",
         "padding-block-start": 46,
-        "padding-block-end": 0
+        "padding-block-end": 22
+      }
+    },
+    "description_review": {
+      "type": "description-review",
+      "settings": {
+        "description_tab_label": "Description",
+        "review_tab_label": "Reviews",
+        "description_source": "product",
+        "description_richtext": "",
+        "review_richtext": "<p>No reviews yet. Share your thoughts and be the first to review this product.</p>",
+        "section_width": "page-width",
+        "color_scheme": "scheme-1",
+        "padding-block-start": 33,
+        "padding-block-end": 32
       }
     },
     "product_recommendations_qggXJq": {
@@ -411,6 +427,7 @@
   },
   "order": [
     "main",
+    "description_review",
     "product_recommendations_qggXJq"
   ]
 }

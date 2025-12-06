@@ -33,11 +33,17 @@
       on:pointerenter="/activate"
       on:pointerleave="/deactivate"
     >
+      {%- liquid
+        assign has_custom_dropdown = false
+        if forloop.index == 3 and block_settings.enable_custom_dropdown_item3 and block_settings.custom_collections_item3.count > 0
+          assign has_custom_dropdown = true
+        endif
+      -%}
       <a
         href="{{ link.url }}"
         data-skip-node-update="true"
         class="menu-list__link{% if link.active %} menu-list__link--active{% endif %}"
-        {%- if link.links != blank -%}
+        {%- if link.links != blank or has_custom_dropdown -%}
           aria-controls="submenu-{{ forloop.index }}"
           aria-haspopup="true"
           aria-expanded="false"
@@ -45,8 +51,45 @@
         ref="menuitem"
       >
         <span class="menu-list__link-title">{{- link.title -}}</span>
+        {%- if forloop.index == 1 -%}
+          <span class="menu-label menu-label--hot">HOT</span>
+        {%- elsif forloop.index == 2 -%}
+          <span class="menu-label menu-label--new">NEW</span>
+        {%- endif -%}
+        {%- if has_custom_dropdown -%}
+          <span class="menu-list__dropdown-icon">
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </span>
+        {%- endif -%}
       </a>
-      {%- if link.links != blank -%}
+      {%- if has_custom_dropdown -%}
+        <div class="menu-list__submenu{{ color_scheme_classes }}" ref="submenu[]">
+          <div
+            id="submenu-{{ forloop.index }}"
+            class="menu-list__submenu-inner"
+            style="{% render 'submenu-font-styles', settings: block_settings %}"
+          >
+            <div class="custom-collections-dropdown">
+              <ul class="custom-collections-list">
+                {% for collection in block_settings.custom_collections_item3 %}
+                  <li class="custom-collection-item">
+                    <a href="{{ collection.url }}" class="custom-collection-link">
+                      <span class="custom-collection-title">{{ collection.title }}</span>
+                      {%- if forloop.index == 1 -%}
+                        <span class="menu-label menu-label--hot">HOT</span>
+                      {%- elsif forloop.index == 2 -%}
+                        <span class="menu-label menu-label--new">NEW</span>
+                      {%- endif -%}
+                    </a>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          </div>
+        </div>
+      {%- elsif link.links != blank -%}
         <div class="menu-list__submenu{{ color_scheme_classes }}" ref="submenu[]">
           <div
             id="submenu-{{ forloop.index }}"

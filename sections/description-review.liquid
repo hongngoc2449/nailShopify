@@ -1,0 +1,275 @@
+{% liquid
+  assign current_product = closest.product | default: product
+%}
+
+<div class="section-background color-{{ section.settings.color_scheme }}"></div>
+<section
+  class="
+    section
+    section--{{ section.settings.section_width }}
+    color-{{ section.settings.color_scheme }}
+    description-review
+  "
+  style="{% render 'spacing-style', settings: section.settings %}"
+  data-description-review
+>
+  <div class="description-review__inner">
+    <div class="description-review__tabs" role="tablist">
+      <button
+        type="button"
+        class="description-review__tab is-active"
+        data-description-review-tab="description"
+        role="tab"
+        aria-selected="true"
+        aria-controls="description-panel-{{ section.id }}"
+        id="description-tab-{{ section.id }}"
+      >
+        {{ section.settings.description_tab_label }}
+      </button>
+      <button
+        type="button"
+        class="description-review__tab"
+        data-description-review-tab="review"
+        role="tab"
+        aria-selected="false"
+        aria-controls="review-panel-{{ section.id }}"
+        id="review-tab-{{ section.id }}"
+      >
+        {{ section.settings.review_tab_label }}
+      </button>
+    </div>
+
+    <div class="description-review__panels">
+      <div
+        class="description-review__panel is-active"
+        data-description-review-panel="description"
+        role="tabpanel"
+        id="description-panel-{{ section.id }}"
+        aria-labelledby="description-tab-{{ section.id }}"
+      >
+        {% if section.settings.description_source == 'product' and current_product %}
+          {{ current_product.description }}
+        {% else %}
+          {{ section.settings.description_richtext }}
+        {% endif %}
+      </div>
+
+      <div
+        class="description-review__panel"
+        data-description-review-panel="review"
+        role="tabpanel"
+        id="review-panel-{{ section.id }}"
+        aria-labelledby="review-tab-{{ section.id }}"
+      >
+        {{ section.settings.review_richtext }}
+      </div>
+    </div>
+  </div>
+</section>
+
+{% stylesheet %}
+  .description-review {
+    border-top: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+  }
+
+  .description-review__inner {
+    max-width: var(--page-width, 1200px);
+    margin-inline: auto;
+  }
+
+  .description-review__tabs {
+    display: flex;
+    justify-content: center;
+    gap: var(--gap-md, 24px);
+    border-bottom: 1px solid var(--color-border, rgba(0, 0, 0, 0.08));
+    margin-bottom: var(--gap-md, 24px);
+  }
+
+  .description-review__tab {
+    position: relative;
+    padding: 8px 0;
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-family: var(--font-subheading--family, inherit);
+    font-size: 0.875rem;
+    text-transform: none;
+    letter-spacing: 0.04em;
+    color: var(--color-foreground-muted, rgba(0, 0, 0, 0.7));
+  }
+
+  .description-review__tab::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    width: 100%;
+    height: 2px;
+    background-color: transparent;
+    transition: background-color 0.2s ease;
+  }
+
+  .description-review__tab.is-active {
+    color: var(--color-foreground, #000);
+  }
+
+  .description-review__tab.is-active::after {
+    background-color: var(--color-foreground, #000);
+  }
+
+  .description-review__panel {
+    display: none;
+    padding-top: var(--gap-md, 24px);
+  }
+
+  .description-review__panel.is-active {
+    display: block;
+  }
+
+  .description-review__panel p:last-child {
+    margin-bottom: 0;
+  }
+{% endstylesheet %}
+
+<script>
+  document.addEventListener('click', (event) => {
+    const tabButton = event.target.closest('[data-description-review-tab]');
+    if (!tabButton) return;
+
+    const section = tabButton.closest('[data-description-review]');
+    if (!section) return;
+
+    const target = tabButton.getAttribute('data-description-review-tab');
+    if (!target) return;
+
+    const tabs = section.querySelectorAll('[data-description-review-tab]');
+    const panels = section.querySelectorAll('[data-description-review-panel]');
+
+    tabs.forEach((tab) => {
+      const isActive = tab === tabButton;
+      tab.classList.toggle('is-active', isActive);
+      tab.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+
+    panels.forEach((panel) => {
+      const isMatch = panel.getAttribute('data-description-review-panel') === target;
+      panel.classList.toggle('is-active', isMatch);
+    });
+  });
+</script>
+
+{% schema %}
+{
+  "name": "Description & Review",
+  "tag": "section",
+  "class": "section-wrapper",
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  },
+  "settings": [
+    {
+      "type": "header",
+      "content": "Tabs"
+    },
+    {
+      "type": "text",
+      "id": "description_tab_label",
+      "label": "Description tab label",
+      "default": "Description"
+    },
+    {
+      "type": "text",
+      "id": "review_tab_label",
+      "label": "Review tab label",
+      "default": "Reviews"
+    },
+    {
+      "type": "select",
+      "id": "description_source",
+      "label": "Description source",
+      "options": [
+        {
+          "value": "product",
+          "label": "Product description"
+        },
+        {
+          "value": "custom",
+          "label": "Custom content"
+        }
+      ],
+      "default": "product"
+    },
+    {
+      "type": "richtext",
+      "id": "description_richtext",
+      "label": "Custom description",
+      "info": "Used when description source is set to custom."
+    },
+    {
+      "type": "richtext",
+      "id": "review_richtext",
+      "label": "Review content",
+      "default": "<p>No reviews yet. Share your thoughts and be the first to review this product.</p>",
+      "info": "You can replace this with an app block or review widget if needed."
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "select",
+      "id": "section_width",
+      "label": "Width",
+      "options": [
+        {
+          "value": "page-width",
+          "label": "Page width"
+        },
+        {
+          "value": "full-width",
+          "label": "Full width"
+        }
+      ],
+      "default": "page-width"
+    },
+    {
+      "type": "color_scheme",
+      "id": "color_scheme",
+      "label": "Color scheme",
+      "default": "scheme-1"
+    },
+    {
+      "type": "header",
+      "content": "Padding"
+    },
+    {
+      "type": "range",
+      "id": "padding-block-start",
+      "label": "Top",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "padding-block-end",
+      "label": "Bottom",
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "unit": "px",
+      "default": 32
+    }
+  ],
+  "presets": [
+    {
+      "name": "Description & Review",
+      "category": "Product"
+    }
+  ]
+}
+{% endschema %}
+
+

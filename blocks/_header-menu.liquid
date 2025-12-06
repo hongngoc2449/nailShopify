@@ -1,4 +1,3 @@
-
 {%- doc -%}
   Renders a header menu block.
 
@@ -610,6 +609,104 @@
     /* preserves the inherited grid layout when this submenu wrapper is used */
     display: contents;
   }
+
+  /* Menu labels */
+  .menu-label {
+    display: inline-block;
+    padding: 2px 6px;
+    margin-left: 6px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: white;
+    border-radius: 3px;
+    line-height: 1.2;
+    vertical-align: middle;
+  }
+
+  .menu-label--hot {
+    background-color: #1b27ff;
+  }
+
+  .menu-label--new {
+    background-color: #ff2d2d;
+  }
+
+  /* Dropdown icon for custom collections */
+  .menu-list__dropdown-icon {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 4px;
+    transition: transform 0.2s ease;
+  }
+
+  .menu-list__link[aria-expanded='true'] .menu-list__dropdown-icon {
+    transform: rotate(180deg);
+  }
+
+  /* Custom collections dropdown - styled like menu-dropdown */
+  /* Hide the full-width background overlay for custom dropdown */
+  .overflow-menu:has(.custom-collections-dropdown)::after {
+    display: none;
+  }
+
+  .menu-list__submenu:has(.custom-collections-dropdown) {
+    width: auto !important;
+    left: auto !important;
+    right: auto !important;
+    padding-inline: 0 !important;
+    box-shadow: var(--shadow-popover);
+    background-color: var(--color-background);
+  }
+
+  .menu-list__submenu:has(.custom-collections-dropdown) .menu-list__submenu-inner {
+    padding: 0;
+    max-height: none;
+  }
+
+  .custom-collections-dropdown {
+    padding: var(--padding-xs) 0;
+    min-width: 180px;
+    max-width: 250px;
+  }
+
+  .custom-collections-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .custom-collection-item {
+    position: relative;
+  }
+
+  .custom-collection-link {
+    display: block;
+    text-decoration: none;
+    color: var(--color-foreground);
+    transition: color 0.2s ease, background 0.2s ease;
+    padding: var(--padding-xs) var(--padding-md);
+    white-space: nowrap;
+    font-size: 0.875rem;
+  }
+
+  .custom-collection-link:hover {
+    color: var(--color-foreground);
+    background: rgba(0, 0, 0, 0.05);
+  }
+
+  .custom-collection-link .menu-label {
+    margin-left: 6px;
+  }
+
+  .custom-collection-title {
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.5;
+  }
 {% endstylesheet %}
 
 {% schema %}
@@ -967,6 +1064,22 @@
     {
       "type": "header",
       "content": "t:content.mobile_layout"
+    },
+    {
+      "type": "header",
+      "content": "Custom Collections Dropdown (Item 3)"
+    },
+    {
+      "type": "checkbox",
+      "id": "enable_custom_dropdown_item3",
+      "label": "Enable custom collections dropdown for item 3",
+      "default": false
+    },
+    {
+      "type": "collection_list",
+      "id": "custom_collections_item3",
+      "label": "Collections to display",
+      "limit": 8
     },
     {
       "type": "checkbox",

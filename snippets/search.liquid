@@ -1,29 +1,35 @@
 {%- doc -%}
-  Renders the search action button.
+  Renders the search action button or search bar.
 
   @param {string} [style] - The style of the search action.
   @param {string} [class] - Additional classes for the search action.
+  @param {string} [variant] - The variant: 'icon' (default) or 'bar' for desktop search bar.
 
   @example
   {% render 'search', style: 'default', class: 'custom-class' %}
+  {% render 'search', variant: 'bar', class: 'desktop-only' %}
 {%- enddoc -%}
 
-{% unless style == 'none' %}
-  <search-button class="search-action{% if class != blank %} {{ class | strip }}{% endif %}">
-    <button
-      on:click="#search-modal/showDialog"
-      class="button button-unstyled search-modal__button header-actions__action"
-      aria-label="{{ 'accessibility.open_search_modal' | t }}"
-    >
-      <span
-        aria-hidden="true"
-        class="svg-wrapper"
+{% if variant == 'bar' %}
+  {% render 'search-bar', class: class %}
+{% else %}
+  {% unless style == 'none' %}
+    <search-button class="search-action{% if class != blank %} {{ class | strip }}{% endif %}">
+      <button
+        on:click="#search-modal/showDialog"
+        class="button button-unstyled search-modal__button header-actions__action"
+        aria-label="{{ 'accessibility.open_search_modal' | t }}"
       >
-        {{ 'icon-search.svg' | inline_asset_content }}
-      </span>
-    </button>
-  </search-button>
-{% endunless %}
+        <span
+          aria-hidden="true"
+          class="svg-wrapper"
+        >
+          {{ 'icon-search.svg' | inline_asset_content }}
+        </span>
+      </button>
+    </search-button>
+  {% endunless %}
+{% endif %}
 
 {% stylesheet %}
   .search-action {
