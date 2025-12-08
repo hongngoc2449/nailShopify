@@ -561,6 +561,34 @@
       window.ProductModel.loadShopifyXR();
     </script>
   {%- endif -%}
+
+  {%- comment -%} Product Media Features {%- endcomment -%}
+  <div class="product-media-features" style="display: flex; flex-direction: row; gap: 0; padding-top: 16px; margin-top: 16px; width: 100%;">
+    <div class="product-media-feature" style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 14px 16px; background-color: #f3f4fc; border-right: 1px solid rgba(0, 0, 0, 0.08);">
+      <svg width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; color: #47486f;">
+        <path d="M10 2L3 5.5V9.5C3 13.8 6.2 17.5 10 18.5C13.8 17.5 17 13.8 17 9.5V5.5L10 2Z" fill="#47486f" fill-opacity="0.9"/>
+        <path d="M10 4L15 6.5V9.5C15 12.5 12.5 15.2 10 16C7.5 15.2 5 12.5 5 9.5V6.5L10 4Z" fill="#47486f" fill-opacity="0.3"/>
+        <path d="M10 7.5C9.2 7.5 8.5 8.2 8.5 9C8.5 9.8 9.2 10.5 10 10.5C10.8 10.5 11.5 9.8 11.5 9C11.5 8.2 10.8 7.5 10 7.5Z" fill="#47486f"/>
+      </svg>
+      <span style="font-size: 0.875rem; color: #47486f; font-weight: 500; line-height: 1.4;">Best Handmade Quality</span>
+    </div>
+    <div class="product-media-feature" style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 14px 16px; background-color: #f3f4fc; border-right: 1px solid rgba(0, 0, 0, 0.08);">
+      <svg width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; color: #47486f;">
+        <circle cx="7" cy="10" r="3.5" fill="#47486f" fill-opacity="0.9"/>
+        <circle cx="13" cy="10" r="3.5" fill="#47486f" fill-opacity="0.9"/>
+        <path d="M7 6.5C7 5.1 8.1 4 9.5 4C10.9 4 12 5.1 12 6.5V13.5C12 14.9 10.9 16 9.5 16C8.1 16 7 14.9 7 13.5V6.5Z" fill="#47486f" fill-opacity="0.5"/>
+      </svg>
+      <span style="font-size: 0.875rem; color: #47486f; font-weight: 500; line-height: 1.4;">Lowest Price</span>
+    </div>
+    <div class="product-media-feature" style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 14px 16px; background-color: #f3f4fc;">
+      <svg width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; color: #47486f;">
+        <g fill="#47486f">
+          {% render 'icon', icon: 'truck' %}
+        </g>
+      </svg>
+      <span style="font-size: 0.875rem; color: #47486f; font-weight: 500; line-height: 1.4;">Free Shipping Order Over $75</span>
+    </div>
+  </div>
 </media-gallery>
 
 {% stylesheet %}
@@ -689,6 +717,77 @@
   .dialog-zoomed-gallery .product-media-container--model .product-media__image {
     /* Make the height match the height of the model-viewer */
     height: 100vh;
+  }
+
+  /* Product Media Features */
+  .product-media-features {
+    width: 100%;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  .product-media-feature {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .product-media-feature:first-child {
+    border-top-left-radius: 4px;
+    border-bottom-left-radius: 4px;
+  }
+
+  .product-media-feature:last-child {
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+    border-right: none !important;
+  }
+
+  .product-media-feature svg {
+    width: 24px;
+    height: 24px;
+    color: var(--color-foreground);
+    flex-shrink: 0;
+  }
+
+  .product-media-feature span {
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-media-features {
+      flex-direction: column;
+      gap: 0;
+      padding-top: 12px;
+      margin-top: 12px;
+    }
+
+    .product-media-feature {
+      border-right: none !important;
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .product-media-feature:last-child {
+      border-bottom: none;
+      border-top-right-radius: 0;
+      border-bottom-left-radius: 4px;
+      border-bottom-right-radius: 4px;
+    }
+
+    .product-media-feature:first-child {
+      border-top-left-radius: 4px;
+      border-top-right-radius: 4px;
+      border-bottom-left-radius: 0;
+    }
+
+    .product-media-feature svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .product-media-feature span {
+      font-size: 0.8125rem;
+    }
   }
 {% endstylesheet %}
 

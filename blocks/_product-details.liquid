@@ -25,6 +25,181 @@
       </a>
     </div>
     {% content_for 'blocks' %}
+
+    {%- comment -%} Size Chart and Stock Info - Will be inserted via JavaScript {%- endcomment -%}
+    <template id="size-chart-stock-template">
+      {%- liquid
+        assign variant = product.selected_or_first_available_variant
+        assign inventory_quantity = variant.inventory_quantity
+        assign inventory_management = variant.inventory_management
+        assign inventory_policy = variant.inventory_policy
+      -%}
+      <div class="product-details__size-chart-stock" style="display: flex; flex-direction: column; gap: 12px; padding-top: 8px; padding-bottom: 8px; margin-top: 8px; margin-bottom: 8px;">
+        {%- comment -%} Size Chart {%- endcomment -%}
+        <div class="product-details__size-chart" style="display: flex; align-items: center; gap: 8px;">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+            <path
+              d="M18.9836 5.32852L14.6715 1.01638L1.01638 14.6715L5.32852 18.9836L18.9836 5.32852ZM15.3902 0.297691C14.9933 -0.0992303 14.3497 -0.0992303 13.9528 0.297691L0.297691 13.9528C-0.0992301 14.3497 -0.0992305 14.9932 0.297691 15.3902L4.60983 19.7023C5.00675 20.0992 5.65029 20.0992 6.04721 19.7023L19.7023 6.04721C20.0992 5.65029 20.0992 5.00675 19.7023 4.60983L15.3902 0.297691Z"
+              fill-rule="evenodd"
+              fill="currentColor"
+            />
+          </svg>
+          <span style="font-size: 0.875rem; color: var(--color-foreground);">Size Chart: </span>
+          <a href="#" class="link" style="font-size: 0.875rem; color: var(--color-foreground); font-weight: bold; text-decoration: none;">Size Chart</a>
+        </div>
+
+        {%- comment -%} Stock Info {%- endcomment -%}
+        <div class="product-details__stock" style="font-size: 0.875rem; color: #388333; background-color: #e6f7e6; padding: 6px 12px; border-radius: 4px; display: inline-flex; align-items: center; width: fit-content;">
+          {%- if inventory_management == 'shopify' and inventory_quantity > 0 -%}
+            <span><strong>{{ inventory_quantity }}</strong> in stock</span>
+          {%- elsif inventory_management == 'shopify' and inventory_quantity <= 0 and inventory_policy == 'deny' -%}
+            <span><strong>0</strong> in stock</span>
+          {%- elsif inventory_management == 'shopify' and inventory_policy == 'continue' -%}
+            <span><strong>In stock</strong></span>
+          {%- else -%}
+            <span><strong>In stock</strong></span>
+          {%- endif -%}
+        </div>
+      </div>
+    </template>
+
+    <script>
+      (function() {
+        const template = document.getElementById('size-chart-stock-template');
+        if (!template) return;
+        
+        function insertSizeChartStock() {
+          const productDetails = document.querySelector('[data-testid="product-information-details"]');
+          if (!productDetails) return false;
+          
+          // Find all group blocks
+          const groupBlocks = productDetails.querySelectorAll('.group-block');
+          let headerBlock = null;
+          
+          // Look for the Header group (contains product-title)
+          for (let block of groupBlocks) {
+            if (block.querySelector('product-title, [data-block-id*="product_title"]')) {
+              headerBlock = block;
+              break;
+            }
+          }
+          
+          if (headerBlock) {
+            // Find variant-picker after header
+            let nextSibling = headerBlock.nextElementSibling;
+            while (nextSibling) {
+              if (nextSibling.querySelector('variant-picker, [data-block-id*="variant_picker"]')) {
+                const content = template.content.cloneNode(true);
+                nextSibling.parentNode.insertBefore(content, nextSibling);
+                template.remove();
+                return true;
+              }
+              nextSibling = nextSibling.nextElementSibling;
+            }
+            
+            // If variant-picker not found, insert after header
+            const content = template.content.cloneNode(true);
+            headerBlock.parentNode.insertBefore(content, headerBlock.nextSibling);
+            template.remove();
+            return true;
+          }
+          
+          // Fallback: find variant-picker and insert before it
+          const variantPicker = productDetails.querySelector('variant-picker, [data-block-id*="variant_picker"]');
+          if (variantPicker) {
+            const content = template.content.cloneNode(true);
+            variantPicker.parentNode.insertBefore(content, variantPicker);
+            template.remove();
+            return true;
+          }
+          
+          return false;
+        }
+        
+        // Try immediately
+        if (!insertSizeChartStock()) {
+          // Retry after DOM is fully loaded
+          if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', insertSizeChartStock);
+          } else {
+            setTimeout(insertSizeChartStock, 100);
+          }
+        }
+      })();
+    </script>
+    
+    {%- comment -%} Product Details Additional Elements {%- endcomment -%}
+    <div class="product-details-additional">
+      {%- comment -%} Action Links {%- endcomment -%}
+      <div class="product-details__action-links" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(0, 0, 0, 0.1); flex-wrap: wrap;">
+        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+            <path d="M4.75439 10.7485L7.68601 14.5888C7.79288 14.7288 7.84632 14.7988 7.91174 14.8242C7.96907 14.8466 8.03262 14.8469 8.09022 14.8253C8.15596 14.8007 8.21026 14.7314 8.31886 14.5927L15.2475 5.74658" stroke="currentColor" stroke-width="var(--icon-stroke-width, 1.5)" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          COMPARE
+        </a>
+        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+            <path d="M10 5.2393L8.5149 3.77392C6.79996 2.08174 4.01945 2.08174 2.30451 3.77392C0.589562 5.4661 0.589563 8.2097 2.30451 9.90188L10 17.4952L17.6955 9.90188C19.4104 8.2097 19.4104 5.4661 17.6955 3.77392C15.9805 2.08174 13.2 2.08174 11.4851 3.77392L10 5.2393ZM10.765 3.06343C12.8777 0.978857 16.3029 0.978856 18.4155 3.06343C20.5282 5.148 20.5282 8.52779 18.4155 10.6124L10.72 18.2057C10.3224 18.5981 9.67763 18.5981 9.27996 18.2057L1.58446 10.6124C-0.528154 8.52779 -0.528154 5.14801 1.58446 3.06343C3.69708 0.978859 7.12233 0.978858 9.23495 3.06343L10 3.81832L10.765 3.06343Z" fill="currentColor" fill-rule="evenodd"/>
+          </svg>
+          WISHLIST
+        </a>
+        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+            <path d="M9.56285 11.959C9.36021 11.959 9.19593 11.7947 9.19593 11.5921V11.4654C9.19266 10.9745 9.27959 10.5556 9.51194 10.162C9.73885 9.77751 10.0875 9.44653 10.5519 9.09905C10.9668 8.78804 11.2183 8.53255 11.3688 8.28844C11.5132 8.05415 11.577 7.80994 11.577 7.49433V7.48101C11.577 6.58737 10.9199 5.94963 10.0093 5.94963C9.14693 5.94963 8.48176 6.556 8.39691 7.55858C8.38999 7.64041 8.35581 7.71754 8.29986 7.77765L8.29366 7.78431C8.22548 7.85755 8.13034 7.89977 8.03028 7.90119L7.55903 7.90785C7.43278 7.90963 7.31449 7.84638 7.24586 7.7404C7.19061 7.65507 7.1738 7.55171 7.19715 7.45492C7.30916 5.93601 8.41577 4.74287 10.0217 4.74287C11.6246 4.74287 12.8131 5.91906 12.8131 7.46103V7.47435C12.8131 7.98614 12.6995 8.4388 12.4473 8.86135C12.199 9.27731 11.8283 9.64397 11.3455 10.0059L11.3431 10.0077C10.929 10.313 10.7058 10.5344 10.5791 10.746C10.4596 10.9455 10.4072 11.1677 10.4072 11.5174V11.5921C10.4072 11.7947 10.2429 11.959 10.0403 11.959H9.56285ZM10.7049 14.3815C10.7049 14.8554 10.3695 15.2613 9.86668 15.2613C9.36996 15.2613 9.02231 14.862 9.02231 14.3815C9.02231 13.9045 9.37305 13.5084 9.86668 13.5084C10.3665 13.5084 10.7049 13.911 10.7049 14.3815Z" fill="currentColor"/>
+            <path d="M18.5 10C18.5 14.6944 14.6944 18.5 10 18.5C5.30558 18.5 1.5 14.6944 1.5 10C1.5 5.30558 5.30558 1.5 10 1.5C14.6944 1.5 18.5 5.30558 18.5 10ZM10 17.4967C14.1403 17.4967 17.4967 14.1403 17.4967 10C17.4967 5.85971 14.1403 2.50335 10 2.50335C5.85971 2.50335 2.50335 5.85971 2.50335 10C2.50335 14.1403 5.85971 17.4967 10 17.4967Z" fill="currentColor"/>
+          </svg>
+          ASK US
+        </a>
+        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
+            <path d="M15 13.5C14.3 13.5 13.6 13.7 13 14.1L7.5 10.5C7.6 10.2 7.6 9.8 7.5 9.5L13 5.9C13.6 6.3 14.3 6.5 15 6.5C16.7 6.5 18 5.2 18 3.5C18 1.8 16.7 0.5 15 0.5C13.3 0.5 12 1.8 12 3.5C12 3.8 12.1 4.1 12.2 4.4L6.7 8C6.1 7.6 5.4 7.4 4.7 7.4C3 7.4 1.7 8.7 1.7 10.4C1.7 12.1 3 13.4 4.7 13.4C5.4 13.4 6.1 13.2 6.7 12.8L12.2 16.4C12.1 16.7 12 17 12 17.3C12 19 13.3 20.3 15 20.3C16.7 20.3 18 19 18 17.3C18 15.6 16.7 14.3 15 14.3Z" fill="currentColor"/>
+          </svg>
+          SHARE
+        </a>
+      </div>
+
+      {%- comment -%} Viewing Count {%- endcomment -%}
+      <div class="product-details__viewing-count" style="padding-top: 12px;">
+        <p style="display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 0.875rem;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 2C4.5 2 1.73 4.11 0 7.5C1.73 10.89 4.5 13 8 13C11.5 13 14.27 10.89 16 7.5C14.27 4.11 11.5 2 8 2ZM8 11.5C6.07 11.5 4.5 9.93 4.5 8C4.5 6.07 6.07 4.5 8 4.5C9.93 4.5 11.5 6.07 11.5 8C11.5 9.93 9.93 11.5 8 11.5ZM8 6C7.17 6 6.5 6.67 6.5 7.5C6.5 8.33 7.17 9 8 9C8.83 9 9.5 8.33 9.5 7.5C9.5 6.67 8.83 6 8 6Z" fill="currentColor"/>
+          </svg>
+          <span><strong>21</strong> people are viewing this right now</span>
+        </p>
+      </div>
+
+      {%- comment -%} Delivery Info {%- endcomment -%}
+      <div class="product-details__delivery-info" style="display: flex; flex-direction: column; gap: 8px; padding-top: 12px;">
+        <p style="display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.875rem;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13.5 4.5L6 12L2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <span><strong>Estimated Delivery:</strong> Up to 4-6 business days</span>
+        </p>
+        <p style="display: flex; align-items: center; gap: 8px; margin: 0; font-size: 0.875rem;">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M13.5 4.5L6 12L2.5 8.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <span><strong>Free Shipping:</strong> On all orders over $75</span>
+        </p>
+      </div>
+
+      {%- comment -%} Trust Badge {%- endcomment -%}
+      <div class="product-details__trust-badge" style="background-color: #f5f5f5; padding: 16px; border-radius: 0; margin-top: 16px;">
+        <p style="text-align: center; margin: 0 0 12px 0; font-size: 0.875rem; color: #666;">
+          Guaranteed Safe And Secure Checkout
+        </p>
+        <div class="payment-icons" style="display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0;">
+          {%- assign fixed_payment_types = 'visa,master,american_express,discover,paypal,apple_pay' | split: ',' -%}
+          {%- for payment_type in fixed_payment_types -%}
+            <span class="payment-icons__item" style="display: flex; align-items: center;">
+              {{ payment_type | payment_type_svg_tag: class: 'icon icon--full-color' }}
+            </span>
+          {%- endfor -%}
+        </div>
+      </div>
+    </div>
   {% endcapture %}
 
   {% render 'group', children: children, settings: block_settings, shopify_attributes: block.shopify_attributes %}
@@ -62,6 +237,129 @@
 
     .full-height--desktop .group-block {
       align-self: var(--details-position, 'flex-start');
+    }
+  }
+
+  /* Product Details Additional Elements */
+  .product-details-additional {
+    width: 100%;
+    margin-top: 16px;
+  }
+
+  .product-details__action-links {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-top: 16px;
+    flex-wrap: wrap;
+  }
+
+  .product-details__action-links .link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    text-decoration: none;
+    color: var(--color-foreground);
+    font-size: 0.875rem;
+    transition: opacity 0.2s ease;
+  }
+
+  .product-details__action-links .link:hover {
+    opacity: 0.7;
+  }
+
+  .product-details__action-links .link svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .product-details__viewing-count {
+    padding-top: 12px;
+  }
+
+  .product-details__viewing-count p {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+  }
+
+  .product-details__viewing-count svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+  }
+
+  .product-details__delivery-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 12px;
+  }
+
+  .product-details__delivery-info p {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+  }
+
+  .product-details__delivery-info svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: var(--color-foreground);
+  }
+
+  .product-details__trust-badge {
+    background-color: #f5f5f5;
+    padding: 16px;
+    border-radius: 0;
+    margin-top: 16px;
+    width: 100%;
+  }
+
+  .product-details__trust-badge p {
+    text-align: center;
+    margin: 0 0 12px 0;
+    font-size: 0.875rem;
+    color: #666;
+  }
+
+  .product-details__trust-badge .payment-icons {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .product-details__trust-badge .payment-icons__item {
+    display: flex;
+    align-items: center;
+  }
+
+  .product-details__trust-badge .payment-icons__item .icon {
+    width: auto;
+    height: 24px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .product-details__action-links {
+      gap: 12px;
+    }
+
+    .product-details__action-links .link {
+      font-size: 0.8125rem;
     }
   }
 {% endstylesheet %}
@@ -129,6 +427,9 @@
     },
     {
       "type": "product-custom-property"
+    },
+    {
+      "type": "payment-icons"
     }
   ],
   "tag": null,
