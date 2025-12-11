@@ -1,0 +1,92 @@
+{%- comment -%}
+  Renders a breadcrumb navigation banner
+  
+  @param {product} product - The product object (optional, for product pages)
+  @param {collection} collection - The collection object (optional, for collection pages)
+{%- endcomment -%}
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <div class="breadcrumb__container page-width">
+    <div class="breadcrumb__content">
+      <a href="/">Home</a>
+      {% if product %}
+        <span class="breadcrumb__separator">/</span>
+        <a href="/collections/all">Shop</a>
+        {% if product.collections.size > 0 %}
+          {% assign product_collection = product.collections.first %}
+          <span class="breadcrumb__separator">/</span>
+          <a href="{{ product_collection.url }}">{{ product_collection.title }}</a>
+        {% endif %}
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">{{ product.title }}</span>
+      {% elsif collection %}
+        <span class="breadcrumb__separator">/</span>
+        <a href="/collections/all">Shop</a>
+        <span class="breadcrumb__separator">/</span>
+        <span class="breadcrumb__current">{{ collection.title }}</span>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{% stylesheet %}
+  .breadcrumb {
+    background-color: #f5f5f5;
+    padding: 40px 0;
+    width: 100%;
+  }
+
+  .breadcrumb__container {
+    margin: 0 auto;
+    padding: 0 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .breadcrumb__content {
+    font-size: 0.875rem;
+    color: #666;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .breadcrumb__content a {
+    color: #666;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .breadcrumb__content a:hover {
+    color: var(--color-foreground, #000);
+    text-decoration: underline;
+  }
+
+  .breadcrumb__content .breadcrumb__current {
+    color: var(--color-foreground, #333);
+    font-weight: 500;
+  }
+
+  .breadcrumb__content .breadcrumb__separator {
+    color: #999;
+    margin: 0 4px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .breadcrumb {
+      padding: 16px 0;
+    }
+
+    .breadcrumb__container {
+      padding: 0 16px;
+    }
+
+    .breadcrumb__content {
+      font-size: 0.8125rem;
+    }
+  }
+{% endstylesheet %}
+

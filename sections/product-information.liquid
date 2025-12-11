@@ -42,6 +42,9 @@
   {{ closest.product | structured_data }}
 </script>
 
+{%- comment -%} Breadcrumb Banner {%- endcomment -%}
+{% render 'breadcrumb', product: closest.product %}
+
 <div class="section-background color-{{ section.settings.color_scheme }}"></div>
 <div
   class="product-information section section--{{ content_width }} spacing-style color-{{ section.settings.color_scheme }} relative"
@@ -88,6 +91,9 @@
 
   {% content_for 'blocks' %}
 </div>
+
+{%- comment -%} Sticky Product Bar {%- endcomment -%}
+{% render 'sticky-product-bar', closest.product: closest.product %}
 
 {% stylesheet %}
   .product-information {

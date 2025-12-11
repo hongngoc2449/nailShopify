@@ -1,5 +1,3 @@
-
-
 {%- assign block_settings = block.settings -%}
 
 <div
@@ -123,35 +121,134 @@
             document.addEventListener('DOMContentLoaded', insertSizeChartStock);
           } else {
             setTimeout(insertSizeChartStock, 100);
-          }
+      }
+    }
+  })();
+
+  // Ask Us Form Modal
+  (function() {
+    function initAskUsFormModal() {
+      const askUsTrigger = document.querySelector('.ask-us-trigger');
+      const askUsFormModal = document.getElementById('ask-us-form-modal');
+      
+      if (!askUsTrigger || !askUsFormModal) {
+        // Retry if elements not found yet
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initAskUsFormModal);
+        } else {
+          setTimeout(initAskUsFormModal, 100);
         }
-      })();
-    </script>
+        return;
+      }
+
+      const closeBtn = askUsFormModal.querySelector('.ask-us-form-modal__close');
+      const overlay = askUsFormModal.querySelector('.ask-us-form-modal__overlay');
+      const form = askUsFormModal.querySelector('.ask-us-form-modal__form');
+
+      function openModal() {
+        askUsFormModal.setAttribute('data-visible', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        askUsFormModal.setAttribute('data-visible', 'false');
+        document.body.style.overflow = '';
+        if (form) form.reset();
+      }
+
+      askUsTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openModal();
+        return false;
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && askUsFormModal.getAttribute('data-visible') === 'true') {
+          closeModal();
+        }
+      });
+
+      // Handle form submission
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const submitBtn = form.querySelector('.ask-us-form-modal__submit');
+          const formData = new FormData(form);
+          
+          // Disable submit button
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'SUBMITTING...';
+          
+          // Here you can add your form submission logic
+          // For example, send to an email service, Shopify contact form, etc.
+          
+          // Simulate form submission (replace with actual submission logic)
+          setTimeout(() => {
+            alert('Thank you for your question! We will get back to you soon.');
+            closeModal();
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'SUBMIT';
+          }, 1000);
+          
+          return false;
+        });
+      }
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAskUsFormModal);
+    } else {
+      initAskUsFormModal();
+    }
+  })();
+</script>
     
     {%- comment -%} Product Details Additional Elements {%- endcomment -%}
     <div class="product-details-additional">
       {%- comment -%} Action Links {%- endcomment -%}
       <div class="product-details__action-links" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: 16px; padding-bottom: 16px; border-bottom: 1px solid rgba(0, 0, 0, 0.1); flex-wrap: wrap;">
-        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
-          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-            <path d="M4.75439 10.7485L7.68601 14.5888C7.79288 14.7288 7.84632 14.7988 7.91174 14.8242C7.96907 14.8466 8.03262 14.8469 8.09022 14.8253C8.15596 14.8007 8.21026 14.7314 8.31886 14.5927L15.2475 5.74658" stroke="currentColor" stroke-width="var(--icon-stroke-width, 1.5)" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
+        <a href="#" class="link compare-trigger" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+          <span class="svg-wrapper" style="flex-shrink: 0;">
+            {{ 'compare-icon.svg' | inline_asset_content }}
+          </span>
           COMPARE
         </a>
-        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+        <a href="#" class="link wishlist-trigger{% if product %} wishlist-trigger--has-product{% endif %}" data-product-id="{{ product.id }}" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
-            <path d="M10 5.2393L8.5149 3.77392C6.79996 2.08174 4.01945 2.08174 2.30451 3.77392C0.589562 5.4661 0.589563 8.2097 2.30451 9.90188L10 17.4952L17.6955 9.90188C19.4104 8.2097 19.4104 5.4661 17.6955 3.77392C15.9805 2.08174 13.2 2.08174 11.4851 3.77392L10 5.2393ZM10.765 3.06343C12.8777 0.978857 16.3029 0.978856 18.4155 3.06343C20.5282 5.148 20.5282 8.52779 18.4155 10.6124L10.72 18.2057C10.3224 18.5981 9.67763 18.5981 9.27996 18.2057L1.58446 10.6124C-0.528154 8.52779 -0.528154 5.14801 1.58446 3.06343C3.69708 0.978859 7.12233 0.978858 9.23495 3.06343L10 3.81832L10.765 3.06343Z" fill="currentColor" fill-rule="evenodd"/>
+            <path class="wishlist-icon-outline" d="M10 5.2393L8.5149 3.77392C6.79996 2.08174 4.01945 2.08174 2.30451 3.77392C0.589562 5.4661 0.589563 8.2097 2.30451 9.90188L10 17.4952L17.6955 9.90188C19.4104 8.2097 19.4104 5.4661 17.6955 3.77392C15.9805 2.08174 13.2 2.08174 11.4851 3.77392L10 5.2393ZM10.765 3.06343C12.8777 0.978857 16.3029 0.978856 18.4155 3.06343C20.5282 5.148 20.5282 8.52779 18.4155 10.6124L10.72 18.2057C10.3224 18.5981 9.67763 18.5981 9.27996 18.2057L1.58446 10.6124C-0.528154 8.52779 -0.528154 5.14801 1.58446 3.06343C3.69708 0.978859 7.12233 0.978858 9.23495 3.06343L10 3.81832L10.765 3.06343Z" fill="currentColor" fill-rule="evenodd"/>
+            <path class="wishlist-icon-filled" d="M10 17.4952L17.6955 9.90188C19.4104 8.2097 19.4104 5.4661 17.6955 3.77392C15.9805 2.08174 13.2 2.08174 11.4851 3.77392L10 5.2393L8.5149 3.77392C6.79996 2.08174 4.01945 2.08174 2.30451 3.77392C0.589562 5.4661 0.589563 8.2097 2.30451 9.90188L10 17.4952Z" fill="currentColor" style="display: none;"/>
           </svg>
           WISHLIST
         </a>
-        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+        <a href="#" class="link ask-us-trigger" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
             <path d="M9.56285 11.959C9.36021 11.959 9.19593 11.7947 9.19593 11.5921V11.4654C9.19266 10.9745 9.27959 10.5556 9.51194 10.162C9.73885 9.77751 10.0875 9.44653 10.5519 9.09905C10.9668 8.78804 11.2183 8.53255 11.3688 8.28844C11.5132 8.05415 11.577 7.80994 11.577 7.49433V7.48101C11.577 6.58737 10.9199 5.94963 10.0093 5.94963C9.14693 5.94963 8.48176 6.556 8.39691 7.55858C8.38999 7.64041 8.35581 7.71754 8.29986 7.77765L8.29366 7.78431C8.22548 7.85755 8.13034 7.89977 8.03028 7.90119L7.55903 7.90785C7.43278 7.90963 7.31449 7.84638 7.24586 7.7404C7.19061 7.65507 7.1738 7.55171 7.19715 7.45492C7.30916 5.93601 8.41577 4.74287 10.0217 4.74287C11.6246 4.74287 12.8131 5.91906 12.8131 7.46103V7.47435C12.8131 7.98614 12.6995 8.4388 12.4473 8.86135C12.199 9.27731 11.8283 9.64397 11.3455 10.0059L11.3431 10.0077C10.929 10.313 10.7058 10.5344 10.5791 10.746C10.4596 10.9455 10.4072 11.1677 10.4072 11.5174V11.5921C10.4072 11.7947 10.2429 11.959 10.0403 11.959H9.56285ZM10.7049 14.3815C10.7049 14.8554 10.3695 15.2613 9.86668 15.2613C9.36996 15.2613 9.02231 14.862 9.02231 14.3815C9.02231 13.9045 9.37305 13.5084 9.86668 13.5084C10.3665 13.5084 10.7049 13.911 10.7049 14.3815Z" fill="currentColor"/>
             <path d="M18.5 10C18.5 14.6944 14.6944 18.5 10 18.5C5.30558 18.5 1.5 14.6944 1.5 10C1.5 5.30558 5.30558 1.5 10 1.5C14.6944 1.5 18.5 5.30558 18.5 10ZM10 17.4967C14.1403 17.4967 17.4967 14.1403 17.4967 10C17.4967 5.85971 14.1403 2.50335 10 2.50335C5.85971 2.50335 2.50335 5.85971 2.50335 10C2.50335 14.1403 5.85971 17.4967 10 17.4967Z" fill="currentColor"/>
           </svg>
           ASK US
         </a>
-        <a href="#" class="link" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
+        <a href="#" class="link share-modal-trigger" style="display: inline-flex; align-items: center; gap: 6px; text-decoration: none;">
           <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0;">
             <path d="M15 13.5C14.3 13.5 13.6 13.7 13 14.1L7.5 10.5C7.6 10.2 7.6 9.8 7.5 9.5L13 5.9C13.6 6.3 14.3 6.5 15 6.5C16.7 6.5 18 5.2 18 3.5C18 1.8 16.7 0.5 15 0.5C13.3 0.5 12 1.8 12 3.5C12 3.8 12.1 4.1 12.2 4.4L6.7 8C6.1 7.6 5.4 7.4 4.7 7.4C3 7.4 1.7 8.7 1.7 10.4C1.7 12.1 3 13.4 4.7 13.4C5.4 13.4 6.1 13.2 6.7 12.8L12.2 16.4C12.1 16.7 12 17 12 17.3C12 19 13.3 20.3 15 20.3C16.7 20.3 18 19 18 17.3C18 15.6 16.7 14.3 15 14.3Z" fill="currentColor"/>
           </svg>
@@ -203,6 +300,520 @@
   {% endcapture %}
 
   {% render 'group', children: children, settings: block_settings, shopify_attributes: block.shopify_attributes %}
+</div>
+
+{%- comment -%} Share Modal {%- endcomment -%}
+<div class="ask-us-modal" id="ask-us-modal">
+  <div class="ask-us-modal__overlay"></div>
+  <div class="ask-us-modal__content">
+    <div class="ask-us-modal__header">
+      <h2 class="ask-us-modal__title">Share</h2>
+      <button class="ask-us-modal__close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="ask-us-modal__body">
+      <div class="ask-us-modal__social-icons">
+        <a href="#" class="ask-us-modal__social-icon" aria-label="Facebook">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'facebook' -%}
+          </svg>
+        </a>
+        <a href="#" class="ask-us-modal__social-icon" aria-label="Instagram">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'instagram' -%}
+          </svg>
+        </a>
+        <a href="#" class="ask-us-modal__social-icon" aria-label="TikTok">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'tiktok' -%}
+          </svg>
+        </a>
+        <a href="#" class="ask-us-modal__social-icon" aria-label="WhatsApp">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'whatsapp' -%}
+          </svg>
+        </a>
+        <a href="#" class="ask-us-modal__social-icon" aria-label="Pinterest">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'pinterest' -%}
+          </svg>
+        </a>
+        <a href="#" class="ask-us-modal__social-icon" aria-label="X (Twitter)">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'x' -%}
+          </svg>
+        </a>
+        <a href="#" class="ask-us-modal__social-icon" aria-label="YouTube">
+          <svg
+            class="ask-us-modal__icon"
+            width="24"
+            height="24"
+            viewBox="0 0 20 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            {%- render 'icon', icon: 'youtube' -%}
+          </svg>
+        </a>
+      </div>
+      <div class="ask-us-modal__url-section">
+        <input
+          type="text"
+          class="ask-us-modal__url-input"
+          value="dragonnail.com/products/{{ product.handle }}"
+          readonly
+        >
+        <button class="ask-us-modal__copy-btn">COPY</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Ask Us Form Modal {%- endcomment -%}
+<div class="ask-us-form-modal" id="ask-us-form-modal">
+  <div class="ask-us-form-modal__overlay"></div>
+  <div class="ask-us-form-modal__content">
+    <div class="ask-us-form-modal__header">
+      <h2 class="ask-us-form-modal__title">Ask a question</h2>
+      <button class="ask-us-form-modal__close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <form class="ask-us-form-modal__form" id="ask-us-form">
+      <div class="ask-us-form-modal__field">
+        <label for="ask-us-name" class="ask-us-form-modal__label">Your name</label>
+        <input type="text" id="ask-us-name" name="name" class="ask-us-form-modal__input" required>
+      </div>
+      <div class="ask-us-form-modal__field">
+        <label for="ask-us-email" class="ask-us-form-modal__label">Your email</label>
+        <input type="email" id="ask-us-email" name="email" class="ask-us-form-modal__input" required>
+      </div>
+      <div class="ask-us-form-modal__field">
+        <label for="ask-us-message" class="ask-us-form-modal__label">Your message (optional)</label>
+        <textarea id="ask-us-message" name="message" class="ask-us-form-modal__textarea" rows="4"></textarea>
+      </div>
+      <button type="submit" class="ask-us-form-modal__submit">SUBMIT</button>
+    </form>
+  </div>
+</div>
+
+{%- comment -%} Wishlist Modal {%- endcomment -%}
+<div class="wishlist-modal" id="wishlist-modal">
+  <div class="wishlist-modal__overlay"></div>
+  <div class="wishlist-modal__content">
+    <div class="wishlist-modal__header">
+      <h2 class="wishlist-modal__title">Wishlist (<span class="wishlist-modal__count">1</span>)</h2>
+      <button class="wishlist-modal__close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="wishlist-modal__body">
+      <div class="wishlist-modal__items">
+        {%- comment -%} Wishlist Item - This will be populated dynamically or via Liquid {%- endcomment -%}
+        <div class="wishlist-modal__item">
+          <button class="wishlist-modal__remove" aria-label="Remove item">
+            <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+          <div class="wishlist-modal__item-image">
+            {% if product.featured_image %}
+              <img
+                src="{{ product.featured_image | image_url: width: 120 }}"
+                alt="{{ product.title | escape }}"
+                width="100"
+                height="100"
+                loading="lazy"
+              >
+            {% endif %}
+          </div>
+          <div class="wishlist-modal__item-details">
+            <div class="wishlist-modal__item-name">{{ product.title }}</div>
+            {% if product.selected_or_first_available_variant.title != 'Default Title' %}
+              <div class="wishlist-modal__item-variant">
+                {%- assign selected_variant = product.selected_or_first_available_variant -%}
+                {%- for option in product.options_with_values -%}
+                  {%- assign option_value = selected_variant.options[forloop.index0] -%}
+                  {%- if forloop.index0 > 0 %}, {% endif -%}
+                  {{- option.name }}: {{ option_value }}
+                {%- endfor -%}
+              </div>
+            {% endif %}
+            <div class="wishlist-modal__item-price">
+              {% render 'price', product_resource: product, show_sale_price_first: true %}
+            </div>
+            <div class="wishlist-modal__item-date">{{ 'now' | date: '%m/%d/%Y' }}</div>
+          </div>
+          <button class="wishlist-modal__add-to-cart-btn">ADD TO CART</button>
+        </div>
+      </div>
+    </div>
+    <div class="wishlist-modal__footer">
+      <a href="/pages/wishlist" class="wishlist-modal__footer-link">OPEN WISHLIST PAGE</a>
+      <a href="#" class="wishlist-modal__footer-link wishlist-modal__continue-shopping">CONTINUE SHOPPING</a>
+    </div>
+  </div>
+</div>
+
+{%- comment -%} Compare Modal {%- endcomment -%}
+<div class="compare-modal" id="compare-modal">
+  <div class="compare-modal__overlay"></div>
+  <div class="compare-modal__content">
+    <div class="compare-modal__header">
+      <h2 class="compare-modal__title">Compare Products</h2>
+      <button class="compare-modal__close" aria-label="Close">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+
+    {%- comment -%} Compare Settings Popup {%- endcomment -%}
+    <div class="compare-settings-popup" id="compare-settings-popup">
+      <div class="compare-settings-popup__header">
+        <h3 class="compare-settings-popup__title">Settings</h3>
+        <button class="compare-settings-popup__close" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M15 5L5 15M5 5L15 15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="compare-settings-popup__body">
+        <div class="compare-settings-popup__options">
+          <label class="compare-settings-popup__checkbox-label">
+            <input type="checkbox" class="compare-settings-popup__checkbox" id="hide-similarities">
+            <span>Hide similarities</span>
+          </label>
+          <label class="compare-settings-popup__checkbox-label">
+            <input type="checkbox" class="compare-settings-popup__checkbox" id="highlight-differences">
+            <span>Highlight differences</span>
+          </label>
+        </div>
+        <p class="compare-settings-popup__instruction">
+          Select the fields to be shown. Others will be hidden. Drag and drop to rearrange the order.
+        </p>
+        <div class="compare-settings-popup__fields">
+          <div class="compare-settings-popup__field" data-field="image">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="image">
+              <span>Image</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="sku">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="sku">
+              <span>SKU</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="rating">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="rating">
+              <span>Rating</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="price">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="price">
+              <span>Price</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="stock">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="stock">
+              <span>Stock</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="availability">
+            <label class="compare-settings-popup__field-label">
+              <input
+                type="checkbox"
+                class="compare-settings-popup__field-checkbox"
+                checked
+                data-field-name="availability"
+              >
+              <span>Availability</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="add-to-cart">
+            <label class="compare-settings-popup__field-label">
+              <input
+                type="checkbox"
+                class="compare-settings-popup__field-checkbox"
+                checked
+                data-field-name="add-to-cart"
+              >
+              <span>Add to cart</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="content">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="content">
+              <span>Description</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="weight">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="weight">
+              <span>Weight</span>
+            </label>
+          </div>
+          <div class="compare-settings-popup__field" data-field="dimension">
+            <label class="compare-settings-popup__field-label">
+              <input type="checkbox" class="compare-settings-popup__field-checkbox" checked data-field-name="dimension">
+              <span>Dimension</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="compare-modal__body">
+      <div class="compare-modal__table">
+        <div class="compare-modal__row compare-modal__row--header" data-field="header">
+          <div class="compare-modal__cell compare-modal__cell--label">
+            <button class="compare-modal__settings-btn" aria-label="Settings">
+              <span class="svg-wrapper">
+                {{ 'setting-icon.svg' | inline_asset_content }}
+              </span>
+              <span class="compare-modal__settings-text">Settings</span>
+            </button>
+          </div>
+          <div class="compare-modal__cell compare-modal__cell--product">
+            {% if product.featured_image %}
+              <div class="compare-modal__product-image">
+                <img
+                  src="{{ product.featured_image | image_url: width: 200 }}"
+                  alt="{{ product.title | escape }}"
+                  width="150"
+                  height="150"
+                  loading="lazy"
+                >
+              </div>
+            {% endif %}
+            <div class="compare-modal__product-title">{{ product.title }}</div>
+          </div>
+        </div>
+
+        {%- liquid
+          assign selected_variant = product.selected_or_first_available_variant
+          assign sku = selected_variant.sku | default: product.selected_or_first_available_variant.sku
+          assign inventory_quantity = selected_variant.inventory_quantity
+          assign inventory_management = selected_variant.inventory_management
+          assign inventory_policy = selected_variant.inventory_policy
+          assign weight = selected_variant.weight
+          assign weight_unit = selected_variant.weight_unit
+          assign requires_shipping = selected_variant.requires_shipping
+        -%}
+
+        <div class="compare-modal__row" data-field="sku">
+          <div class="compare-modal__cell compare-modal__cell--label">SKU</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {{ sku | default: 'N/A' }}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="rating">
+          <div class="compare-modal__cell compare-modal__cell--label">Rating</div>
+          <div class="compare-modal__cell compare-modal__cell--value">N/A</div>
+        </div>
+
+        <div class="compare-modal__row" data-field="price">
+          <div class="compare-modal__cell compare-modal__cell--label">Price</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {% render 'price', product_resource: product, show_sale_price_first: true %}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="stock">
+          <div class="compare-modal__cell compare-modal__cell--label">Stock</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {% if inventory_management == 'shopify' %}
+              {{ inventory_quantity | default: 'N/A' }}
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="availability">
+          <div class="compare-modal__cell compare-modal__cell--label">Availability</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {% if inventory_management == 'shopify' %}
+              {% if inventory_quantity > 0 %}
+                In Stock
+              {% elsif inventory_policy == 'continue' %}
+                In Stock
+              {% else %}
+                Out of Stock
+              {% endif %}
+            {% elsif selected_variant.available %}
+              In Stock
+            {% else %}
+              Out of Stock
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="add-to-cart">
+          <div class="compare-modal__cell compare-modal__cell--label">Add to cart</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {% if selected_variant.available %}
+              <form action="/cart/add" method="post" enctype="multipart/form-data" style="display: inline;">
+                <input type="hidden" name="id" value="{{ selected_variant.id }}">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="compare-modal__add-to-cart-btn">ADD TO CART</button>
+              </form>
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="content">
+          <div class="compare-modal__cell compare-modal__cell--label">Content</div>
+          <div class="compare-modal__cell compare-modal__cell--value compare-modal__content-value">
+            {% if product.description != blank %}
+              {{ product.description }}
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="weight">
+          <div class="compare-modal__cell compare-modal__cell--label">Weight</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {% if weight > 0 %}
+              {{ weight | divided_by: 1000.0 | round: 2 }}
+              {{ weight_unit }}
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="compare-modal__row" data-field="dimension">
+          <div class="compare-modal__cell compare-modal__cell--label">Dimension</div>
+          <div class="compare-modal__cell compare-modal__cell--value">
+            {% if product.metafields.custom.dimensions %}
+              {{ product.metafields.custom.dimensions }}
+            {% else %}
+              N/A
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  {%- comment -%} Action Buttons Footer {%- endcomment -%}
+  <div class="compare-modal__footer">
+    <div class="compare-modal__actions">
+      <button class="compare-modal__action-btn" id="compare-print-btn" aria-label="Print">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M6 9V2H18V9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 18H4C3.46957 18 2.96086 17.7893 2.58579 17.4142C2.21071 17.0391 2 16.5304 2 16V11C2 10.4696 2.21071 9.96086 2.58579 9.58579C2.96086 9.21071 3.46957 9 4 9H20C20.5304 9 21.0391 9.21071 21.4142 9.58579C21.7893 9.96086 22 10.4696 22 11V16C22 16.5304 21.7893 17.0391 21.4142 17.4142C21.0391 17.7893 20.5304 18 20 18H18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M6 14H18V22H6V14Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="compare-modal__action-btn" id="compare-share-btn" aria-label="Share">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 8C19.6569 8 21 6.65685 21 5C21 3.34315 19.6569 2 18 2C16.3431 2 15 3.34315 15 5C15 5.12549 15.0077 5.24919 15.0227 5.37063L8.08261 9.79859C7.54305 9.29224 6.80891 9 6 9C4.34315 9 3 10.3431 3 12C3 13.6569 4.34315 15 6 15C6.80891 15 7.54305 14.7078 8.08261 14.2014L15.0227 18.6294C15.0077 18.7508 15 18.8745 15 19C15 20.6569 16.3431 22 18 22C19.6569 22 21 20.6569 21 19C21 17.3431 19.6569 16 18 16C16.3431 16 15 17.3431 15 19C15 19.1255 15.0077 19.2492 15.0227 19.3706L8.08261 15.2014C7.54305 15.7078 6.80891 16 6 16C4.34315 16 3 14.6569 3 13C3 11.3431 4.34315 10 6 10C6.80891 10 7.54305 10.2922 8.08261 10.7986L15.0227 6.37063C15.0077 6.24919 15 6.12549 15 6C15 4.34315 16.3431 3 18 3C19.6569 3 21 4.34315 21 6C21 7.65685 19.6569 9 18 9V8Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="compare-modal__action-btn" id="compare-add-btn" aria-label="Add to Compare">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="compare-mini">
+      <div class="compare-mini__list" id="compare-mini-list"></div>
+      <button class="compare-mini__button" id="compare-mini-cta" aria-label="Compare now">COMPARE</button>
+    </div>
+  </div>
+
+  {%- comment -%} Add-to-compare menu {%- endcomment -%}
+  <div class="compare-add-menu" id="compare-add-menu" data-open="false">
+    <div class="compare-add-menu__header">
+      <div class="compare-add-menu__title">Add product to compare</div>
+      <button class="compare-add-menu__close" aria-label="Close add menu">&times;</button>
+    </div>
+    <div class="compare-add-menu__search">
+      <input
+        type="search"
+        class="compare-add-menu__input"
+        placeholder="Type any keyword to search..."
+        aria-label="Search products to compare"
+      >
+    </div>
+    <div class="compare-add-menu__current" id="compare-add-menu-current">
+      <div class="compare-add-menu__current-thumb">
+        {% if product.featured_image %}
+          <img src="{{ product.featured_image | image_url: width: 120 }}" alt="{{ product.title }}" loading="lazy">
+        {% endif %}
+      </div>
+      <div class="compare-add-menu__current-info">
+        <div class="compare-add-menu__current-label">Current product</div>
+        <div class="compare-add-menu__current-title">{{ product.title }}</div>
+      </div>
+      <div class="compare-add-menu__current-actions">
+        <button class="compare-add-menu__add" data-add-current="true" aria-label="Add current product">+</button>
+        <span class="compare-add-menu__added" id="compare-add-menu-current-added" style="display:none;">Added</span>
+      </div>
+    </div>
+    <div class="compare-add-menu__results" id="compare-add-menu-results">
+      <div class="compare-add-menu__empty" id="compare-add-menu-empty">Type to search products.</div>
+    </div>
+  </div>
 </div>
 
 {% stylesheet %}
@@ -273,6 +884,15 @@
     width: 16px;
     height: 16px;
     flex-shrink: 0;
+  }
+
+  /* Wishlist icon filled state */
+  .wishlist-trigger.wishlist-active .wishlist-icon-outline {
+    display: none;
+  }
+
+  .wishlist-trigger.wishlist-active .wishlist-icon-filled {
+    display: block !important;
   }
 
   .product-details__viewing-count {
@@ -362,7 +982,2601 @@
       font-size: 0.8125rem;
     }
   }
+
+  /* Share Modal Styles */
+  .ask-us-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ask-us-modal[data-visible='true'] {
+    display: flex;
+  }
+
+  .ask-us-modal__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  .ask-us-modal__content {
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    background-color: var(--color-background);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .ask-us-modal__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .compare-modal__header {
+    background-color: #333;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px 8px 0 0;
+    position: relative;
+  }
+
+  .compare-modal__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+    color: #fff;
+    text-align: center;
+    flex: 1;
+  }
+
+  .compare-modal__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    color: #fff;
+    transition: opacity 0.2s ease;
+  }
+  .ask-us-modal__social-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-foreground);
+    text-decoration: none;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .ask-us-modal__social-icon:hover {
+    background-color: #e0e0e0;
+    transform: scale(1.05);
+  }
+
+  .ask-us-modal__social-icon svg {
+    width: 24px;
+    height: 24px;
+    fill: currentColor;
+    color: var(--color-foreground);
+  }
+
+  .ask-us-modal__social-icon svg path {
+    fill: currentColor;
+  }
+
+  .ask-us-modal__url-section {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  /* Ask Us Form Modal Styles */
+  .ask-us-form-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ask-us-form-modal[data-visible='true'] {
+    display: flex;
+  }
+
+  .ask-us-form-modal__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  .ask-us-form-modal__content {
+    position: relative;
+    background-color: var(--color-background);
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 500px;
+    width: 90%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .ask-us-form-modal__header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+  }
+
+  .ask-us-form-modal__title {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+    margin: 0;
+  }
+
+  .ask-us-form-modal__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-foreground);
+    transition: opacity 0.2s ease;
+  }
+
+  .ask-us-form-modal__close:hover {
+    opacity: 0.7;
+  }
+
+  .ask-us-form-modal__form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .ask-us-form-modal__field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .ask-us-form-modal__label {
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    font-weight: 500;
+  }
+
+  .ask-us-form-modal__input,
+  .ask-us-form-modal__textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+    font-family: inherit;
+    transition: border-color 0.2s ease;
+    box-sizing: border-box;
+  }
+
+  .ask-us-form-modal__input:focus,
+  .ask-us-form-modal__textarea:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+    border-color: var(--color-primary);
+  }
+
+  .ask-us-form-modal__textarea {
+    resize: vertical;
+    min-height: 100px;
+  }
+
+  .ask-us-form-modal__submit {
+    padding: 12px 24px;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+    margin-top: 8px;
+  }
+
+  .ask-us-form-modal__submit:hover {
+    opacity: 0.9;
+  }
+
+  .ask-us-form-modal__submit:active {
+    opacity: 0.8;
+  }
+
+  .ask-us-form-modal__submit:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .ask-us-modal__url-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    background-color: var(--color-background);
+    font-family: inherit;
+  }
+
+  .ask-us-modal__url-input:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  .ask-us-modal__copy-btn {
+    padding: 10px 20px;
+    background-color: var(--color-foreground);
+    color: var(--color-background);
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .ask-us-modal__copy-btn:hover {
+    opacity: 0.9;
+  }
+
+  .ask-us-modal__copy-btn:active {
+    opacity: 0.8;
+  }
+
+  @media screen and (max-width: 749px) {
+    .ask-us-modal__content {
+      padding: 20px;
+      width: 95%;
+    }
+
+    .ask-us-modal__title {
+      font-size: 1.125rem;
+    }
+
+    .ask-us-modal__social-icons {
+      gap: 10px;
+    }
+
+    .ask-us-modal__social-icon {
+      width: 44px;
+      height: 44px;
+    }
+
+    .ask-us-modal__social-icon svg {
+      width: 20px;
+      height: 20px;
+      fill: currentColor;
+      color: var(--color-foreground);
+    }
+
+    .ask-us-modal__social-icon svg path {
+      fill: currentColor;
+    }
+
+    .ask-us-modal__url-section {
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .ask-us-modal__copy-btn {
+      width: 100%;
+    }
+
+    .ask-us-form-modal__content {
+      padding: 20px;
+      width: 95%;
+    }
+
+    .ask-us-form-modal__title {
+      font-size: 1.125rem;
+    }
+
+    .ask-us-form-modal__form {
+      gap: 16px;
+    }
+
+    .ask-us-form-modal__submit {
+      padding: 10px 20px;
+    }
+  }
+
+  /* Wishlist Modal Styles */
+  .wishlist-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .wishlist-modal[data-visible='true'] {
+    display: flex;
+  }
+
+  .wishlist-modal__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(4px);
+  }
+
+  .wishlist-modal__content {
+    position: relative;
+    background-color: var(--color-background);
+    border-radius: 8px;
+    max-width: 800px;
+    width: 90%;
+    max-height: 90vh;
+    --compare-side-gap: clamp(12px, calc((100vw - 95vw) / 2), 32px);
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+  }
+
+  .wishlist-modal__header {
+    background-color: #333;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    padding: 0;
+    align-items: center;
+    border-radius: 8px 8px 0 0;
+  }
+
+  .wishlist-modal__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+    color: #fff;
+  }
+
+  .wishlist-modal__count {
+    font-weight: 600;
+  }
+
+  .wishlist-modal__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: opacity 0.2s ease;
+  }
+
+  .wishlist-modal__close:hover {
+    opacity: 0.7;
+  }
+
+  .wishlist-modal__close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .wishlist-modal__body {
+    padding: 24px;
+    overflow-y: auto;
+    flex: 1;
+  }
+
+  .wishlist-modal__items {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .wishlist-modal__item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    position: relative;
+  }
+
+  .wishlist-modal__remove {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #666;
+    transition: color 0.2s ease;
+    flex-shrink: 0;
+  }
+
+  .wishlist-modal__remove:hover {
+    color: var(--color-foreground);
+  }
+
+  .wishlist-modal__remove svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .wishlist-modal__item-image {
+    width: 100px;
+    height: 100px;
+    flex-shrink: 0;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+
+  .wishlist-modal__item-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .wishlist-modal__item-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+
+  .wishlist-modal__item-name {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+    line-height: 1.3;
+  }
+
+  .wishlist-modal__item-variant {
+    font-size: 0.8125rem;
+    color: #666;
+    margin-top: 2px;
+  }
+
+  .wishlist-modal__item-price {
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    font-weight: 500;
+    margin-top: 4px;
+  }
+
+  .wishlist-modal__item-date {
+    font-size: 0.8125rem;
+    color: #999;
+  }
+
+  .wishlist-modal__add-to-cart-btn {
+    padding: 10px 20px;
+    background-color: #333;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .wishlist-modal__add-to-cart-btn:hover {
+    opacity: 0.9;
+  }
+
+  .wishlist-modal__add-to-cart-btn:active {
+    opacity: 0.8;
+  }
+
+  .wishlist-modal__footer {
+    padding: 16px 24px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .wishlist-modal__footer-link {
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    text-decoration: underline;
+    transition: opacity 0.2s ease;
+  }
+
+  .wishlist-modal__footer-link:hover {
+    opacity: 0.7;
+  }
+
+  @media screen and (max-width: 749px) {
+    .wishlist-modal__content {
+      width: 95%;
+      max-height: 95vh;
+    }
+
+    .wishlist-modal__header {
+      padding: 12px 16px;
+    }
+
+    .wishlist-modal__title {
+      font-size: 1rem;
+    }
+
+    .wishlist-modal__body {
+      padding: 16px;
+    }
+
+    .wishlist-modal__item {
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .wishlist-modal__item-image {
+      width: 80px;
+      height: 80px;
+    }
+
+    .wishlist-modal__add-to-cart-btn {
+      width: 100%;
+      padding: 12px;
+    }
+
+    .wishlist-modal__footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .wishlist-modal__footer-link {
+      width: 100%;
+      text-align: left;
+    }
+  }
+
+  /* Compare Modal Styles */
+  .compare-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .compare-modal[data-visible='true'] {
+    display: flex;
+  }
+
+  .compare-modal__overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+    will-change: opacity;
+  }
+
+  .compare-modal__content {
+    position: relative;
+    background-color: var(--color-background);
+    border-radius: 8px;
+    --compare-side-gap: clamp(16px, calc((100vw - 95vw) / 2), 40px);
+    max-width: 95%;
+    width: 95%;
+    max-height: calc(95vh - 72px);
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    will-change: transform;
+    transform: translateY(-20px) translateZ(0);
+  }
+
+  .compare-add-menu {
+    position: fixed;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(540px, 92vw);
+    max-height: 72vh;
+    background-color: var(--color-background);
+    border-radius: 6px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 10001;
+  }
+
+  .compare-add-menu[data-open='true'] {
+    display: flex;
+  }
+
+  .compare-add-menu__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    background-color: #f5f5f5;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  .compare-add-menu__title {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .compare-add-menu__close {
+    background: none;
+    border: none;
+    font-size: 1.1rem;
+    line-height: 1;
+    cursor: pointer;
+    color: var(--color-foreground);
+    padding: 4px;
+  }
+
+  .compare-add-menu__search {
+    padding: 9px 11px 6px 11px;
+  }
+
+  .compare-add-menu__input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    background-color: #f7f7f7;
+    font-size: 0.85rem;
+    color: var(--color-foreground);
+  }
+
+  .compare-add-menu__current {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+    background-color: #fafafa;
+    gap: 12px;
+  }
+
+  .compare-add-menu__current-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .compare-add-menu__current-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    flex-shrink: 0;
+  }
+
+  .compare-add-menu__current-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .compare-add-menu__current-label {
+    font-size: 0.7rem;
+    color: #777;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .compare-add-menu__current-title {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-foreground);
+  }
+
+  .compare-add-menu__results {
+    padding: 6px 0;
+    overflow-y: auto;
+    max-height: 52vh;
+  }
+
+  .compare-add-menu__empty {
+    padding: 10px 14px;
+    font-size: 0.85rem;
+    color: #777;
+  }
+
+  .compare-add-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+  }
+
+  .compare-add-menu__item:hover {
+    background-color: #f7f7f7;
+  }
+
+  .compare-add-menu__thumb {
+    width: 44px;
+    height: 44px;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    flex-shrink: 0;
+  }
+
+  .compare-add-menu__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .compare-add-menu__info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .compare-add-menu__name {
+    font-size: 0.78rem !important;
+    font-weight: 600;
+    color: #111 !important;
+    line-height: 1.3;
+  }
+
+  .compare-add-menu__price {
+    display: none;
+  }
+
+  .compare-add-menu__add {
+    width: 32px;
+    height: 32px;
+    border-radius: 6px;
+    border: 1px solid #d0d0d0;
+    background-color: #fff;
+    color: var(--color-foreground);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    transition: background-color 0.15s ease, transform 0.15s ease;
+    flex-shrink: 0;
+  }
+
+  .compare-add-menu__add:hover {
+    background-color: #f0f0f0;
+    transform: translateY(-1px);
+  }
+
+  .compare-add-menu__add:active {
+    transform: translateY(0);
+  }
+
+  .compare-add-menu__added {
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: #e6e6e6;
+    color: #555;
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    text-transform: uppercase;
+  }
+
+  .compare-add-menu__name {
+    font-size: 0.78rem !important;
+    font-weight: 600;
+    color: #111 !important;
+    line-height: 1.3;
+  }
+
+  .compare-modal__header {
+    background-color: #333;
+    color: #fff;
+    padding: 16px 24px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 8px 8px 0 0;
+    position: relative;
+  }
+
+  .compare-modal__title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+    color: #fff;
+    text-align: center;
+    flex: 1;
+  }
+
+  .compare-modal__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.95rem;
+    position: absolute;
+    right: 12px;
+    top: 12px;
+    color: #fff;
+    transition: opacity 0.2s ease;
+  }
+
+  .compare-modal__close:hover {
+    opacity: 0.7;
+  }
+
+  .compare-modal__close svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .compare-modal__body {
+    padding: 24px;
+    padding-bottom: 72px;
+    overflow-y: auto;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+    will-change: scroll-position;
+    transform: translateZ(0);
+  }
+
+  .compare-modal__table {
+    --compare-columns: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .compare-modal__row {
+    display: grid;
+    grid-template-columns: 200px repeat(var(--compare-columns), minmax(0, 1fr));
+    align-items: start;
+    border-bottom: 1px solid #e0e0e0;
+    contain: layout style;
+  }
+
+  .compare-modal__row--header {
+    border-bottom: 2px solid #333;
+    padding-bottom: 16px;
+    margin-bottom: 16px;
+  }
+
+  .compare-modal__row:last-child {
+    border-bottom: none;
+  }
+
+  .compare-modal__cell {
+    padding: 12px;
+    font-size: 0.875rem;
+    width: 100%;
+    box-sizing: border-box;
+    contain: layout style;
+  }
+
+  .compare-modal__cell--label {
+    flex: 0 0 200px;
+    font-weight: 600;
+    color: var(--color-foreground);
+    background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .compare-modal__row--header .compare-modal__cell--label {
+    justify-content: center;
+    align-items: center;
+  }
+
+  .compare-modal__settings-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: var(--color-foreground);
+    transition: background-color 0.15s ease;
+    border-radius: 4px;
+    min-width: auto;
+    height: auto;
+    will-change: background-color;
+  }
+
+  .compare-modal__settings-btn:hover {
+    background-color: #e8e8e8;
+  }
+
+  .compare-modal__settings-btn:hover .svg-wrapper svg {
+    transform: rotate(90deg);
+  }
+
+  .compare-modal__settings-btn:active {
+    background-color: #d0d0d0;
+  }
+
+  .compare-modal__settings-btn .svg-wrapper {
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .compare-modal__settings-btn .svg-wrapper svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.2s ease;
+    will-change: transform;
+  }
+
+  .compare-modal__settings-text {
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .compare-modal__cell--value {
+    flex: 1;
+    color: var(--color-foreground);
+  }
+
+  .compare-modal__content-value {
+    white-space: normal;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+  }
+
+  .compare-modal__cell--product {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    gap: 12px;
+  }
+
+  .compare-modal__product-image {
+    width: 150px;
+    height: 150px;
+    border-radius: 4px;
+    overflow: hidden;
+    background-color: #f5f5f5;
+  }
+
+  .compare-modal__product-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .compare-modal__product-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+    color: #111 !important;
+  }
+
+  .compare-modal__add-to-cart-btn {
+    padding: 8px 16px;
+    background-color: #333;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: opacity 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .compare-modal__add-to-cart-btn:hover {
+    opacity: 0.9;
+  }
+
+  .compare-modal__add-to-cart-btn:active {
+    opacity: 0.8;
+  }
+
+  .compare-modal__footer {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 95%;
+    bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+    padding: 0;
+    background-color: transparent;
+    pointer-events: none;
+  }
+
+  .compare-modal__actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-start;
+    pointer-events: auto;
+  }
+
+  .compare-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .compare-mini__list {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    max-width: 240px;
+  }
+
+  .compare-mini__thumb {
+    width: 52px;
+    height: 52px;
+    border-radius: 6px;
+    overflow: hidden;
+    background-color: #f0f0f0;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .compare-mini__thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .compare-mini__remove {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(0, 0, 0, 0.6);
+    color: #fff;
+    cursor: pointer;
+    font-size: 12px;
+    line-height: 1;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+  }
+
+  .compare-mini__thumb:hover .compare-mini__remove {
+    display: inline-flex;
+  }
+
+  .compare-mini__button {
+    background-color: #01a7e1;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 12px 20px;
+    min-height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    transition: transform 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
+  }
+
+  .compare-mini__button:hover {
+    opacity: 0.92;
+  }
+
+  .compare-mini__button:active {
+    transform: translateY(1px);
+  }
+
+  .compare-modal__action-btn {
+    width: 48px;
+    height: 48px;
+    border-radius: 6px;
+    background-color: #333;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    transition: all 0.2s ease;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .compare-modal__action-btn:hover {
+    background-color: #444;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  }
+
+  .compare-modal__action-btn:active {
+    transform: translateY(0);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  }
+
+  .compare-modal__action-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke: currentColor;
+  }
+
+  @media screen and (max-width: 749px) {
+    .compare-modal__content {
+      --compare-side-gap: clamp(12px, calc((100vw - 95vw) / 2), 32px);
+      width: 95%;
+      max-height: calc(95vh - 64px);
+      transform: translateY(-12px) translateZ(0);
+    }
+
+    .compare-add-menu {
+      position: fixed;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: min(92vw, 520px);
+      max-height: 78vh;
+    }
+
+    .compare-add-menu__results {
+      max-height: 56vh;
+    }
+
+    .compare-modal__header {
+      padding: 12px 16px;
+    }
+
+    .compare-modal__title {
+      font-size: 1rem;
+    }
+
+    .compare-modal__body {
+      padding: 16px;
+      padding-bottom: 64px;
+    }
+
+    .compare-modal__footer {
+      width: 95%;
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: 12px;
+      padding: 0;
+      justify-content: space-between;
+    }
+
+    .compare-modal__actions {
+      gap: 8px;
+      justify-content: flex-start;
+    }
+
+    .compare-mini__list {
+      max-width: 200px;
+    }
+
+    .compare-mini__thumb {
+      width: 48px;
+      height: 48px;
+    }
+
+    .compare-mini__button {
+      min-height: 48px;
+    }
+
+    .compare-mini__remove {
+      top: 1px;
+      right: 1px;
+      display: inline-flex;
+    }
+
+    .compare-modal__action-btn {
+      width: 44px;
+      height: 44px;
+    }
+
+    .compare-modal__action-btn svg {
+      width: 18px;
+      height: 18px;
+    }
+
+    .compare-modal__row {
+      flex-direction: column;
+    }
+
+    .compare-modal__cell--label {
+      flex: 1;
+      width: 100%;
+    }
+
+    .compare-modal__cell--value {
+      flex: 1;
+      width: 100%;
+    }
+
+    .compare-modal__product-image {
+      width: 120px;
+      height: 120px;
+    }
+  }
+
+  /* Compare Settings Popup Styles */
+  .compare-settings-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) translateZ(0);
+    background-color: var(--color-background);
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+    width: 350px;
+    max-height: 600px;
+    display: none;
+    flex-direction: column;
+    z-index: 10001;
+    will-change: transform, opacity;
+  }
+
+  .compare-settings-popup[data-visible='true'] {
+    display: flex;
+  }
+
+  .compare-settings-popup__header {
+    padding: 16px;
+    border-bottom: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .compare-settings-popup__title {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0;
+    color: var(--color-foreground);
+  }
+
+  .compare-settings-popup__close {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-foreground);
+    transition: opacity 0.2s ease;
+  }
+
+  .compare-settings-popup__close:hover {
+    opacity: 0.7;
+  }
+
+  .compare-settings-popup__close svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .compare-settings-popup__body {
+    padding: 16px;
+    overflow-y: auto;
+    flex: 1;
+    -webkit-overflow-scrolling: touch;
+    will-change: scroll-position;
+    transform: translateZ(0);
+  }
+
+  .compare-settings-popup__options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .compare-settings-popup__checkbox-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+  }
+
+  .compare-settings-popup__checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+
+  .compare-settings-popup__instruction {
+    font-size: 0.8125rem;
+    color: #666;
+    margin: 0 0 16px 0;
+    line-height: 1.4;
+  }
+
+  .compare-settings-popup__fields {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 400px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    will-change: scroll-position;
+    transform: translateZ(0);
+  }
+
+  .compare-settings-popup__field {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    border: 1px solid #e0e0e0;
+    border-radius: 4px;
+    cursor: move;
+    transition: background-color 0.15s ease;
+    contain: layout style;
+    will-change: transform;
+  }
+
+  .compare-settings-popup__field:hover {
+    background-color: #f5f5f5;
+  }
+
+  .compare-settings-popup__field.dragging {
+    opacity: 0.5;
+  }
+
+  .compare-settings-popup__field-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    flex: 1;
+    font-size: 0.875rem;
+    color: var(--color-foreground);
+  }
+
+  .compare-settings-popup__field-checkbox {
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
 {% endstylesheet %}
+
+<script>
+  (function() {
+    function initShareModal() {
+      const shareTrigger = document.querySelector('.share-modal-trigger');
+      const shareModal = document.getElementById('ask-us-modal');
+      
+      if (!shareTrigger || !shareModal) {
+        // Retry if elements not found yet
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initShareModal);
+        } else {
+          setTimeout(initShareModal, 100);
+        }
+        return;
+      }
+
+      const closeBtn = shareModal.querySelector('.ask-us-modal__close');
+      const overlay = shareModal.querySelector('.ask-us-modal__overlay');
+      const copyBtn = shareModal.querySelector('.ask-us-modal__copy-btn');
+      const urlInput = shareModal.querySelector('.ask-us-modal__url-input');
+
+      function openModal() {
+        shareModal.setAttribute('data-visible', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        shareModal.setAttribute('data-visible', 'false');
+        document.body.style.overflow = '';
+      }
+
+      shareTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openModal();
+        return false;
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && shareModal.getAttribute('data-visible') === 'true') {
+          closeModal();
+        }
+      });
+
+      // Copy URL functionality
+      if (copyBtn && urlInput) {
+        copyBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          try {
+            await navigator.clipboard.writeText(urlInput.value);
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = 'COPIED!';
+            copyBtn.style.opacity = '0.8';
+            setTimeout(() => {
+              copyBtn.textContent = originalText;
+              copyBtn.style.opacity = '1';
+            }, 2000);
+          } catch (err) {
+            // Fallback for older browsers
+            urlInput.select();
+            document.execCommand('copy');
+            const originalText = copyBtn.textContent;
+            copyBtn.textContent = 'COPIED!';
+            setTimeout(() => {
+              copyBtn.textContent = originalText;
+            }, 2000);
+          }
+        });
+      }
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initShareModal);
+    } else {
+      initShareModal();
+    }
+  })();
+
+  // Ask Us Form Modal
+  (function() {
+    function initAskUsFormModal() {
+      const askUsTrigger = document.querySelector('.ask-us-trigger');
+      const askUsFormModal = document.getElementById('ask-us-form-modal');
+      
+      if (!askUsTrigger || !askUsFormModal) {
+        // Retry if elements not found yet
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initAskUsFormModal);
+        } else {
+          setTimeout(initAskUsFormModal, 100);
+        }
+        return;
+      }
+
+      const closeBtn = askUsFormModal.querySelector('.ask-us-form-modal__close');
+      const overlay = askUsFormModal.querySelector('.ask-us-form-modal__overlay');
+      const form = askUsFormModal.querySelector('.ask-us-form-modal__form');
+
+      function openModal() {
+        askUsFormModal.setAttribute('data-visible', 'true');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeModal() {
+        askUsFormModal.setAttribute('data-visible', 'false');
+        document.body.style.overflow = '';
+        if (form) form.reset();
+      }
+
+      askUsTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openModal();
+        return false;
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && askUsFormModal.getAttribute('data-visible') === 'true') {
+          closeModal();
+        }
+      });
+
+      // Handle form submission
+      if (form) {
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const submitBtn = form.querySelector('.ask-us-form-modal__submit');
+          const formData = new FormData(form);
+          
+          // Disable submit button
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'SUBMITTING...';
+          
+          // Here you can add your form submission logic
+          // For example, send to an email service, Shopify contact form, etc.
+          
+          // Simulate form submission (replace with actual submission logic)
+          setTimeout(() => {
+            alert('Thank you for your question! We will get back to you soon.');
+            closeModal();
+            submitBtn.disabled = false;
+            submitBtn.textContent = 'SUBMIT';
+          }, 1000);
+          
+          return false;
+        });
+      }
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initAskUsFormModal);
+    } else {
+      initAskUsFormModal();
+    }
+  })();
+
+  // Wishlist Modal
+  (function() {
+    function initWishlistModal() {
+      const wishlistTrigger = document.querySelector('.wishlist-trigger');
+      const wishlistModal = document.getElementById('wishlist-modal');
+      
+      if (!wishlistTrigger || !wishlistModal) {
+        // Retry if elements not found yet
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initWishlistModal);
+        } else {
+          setTimeout(initWishlistModal, 100);
+        }
+        return;
+      }
+
+      const closeBtn = wishlistModal.querySelector('.wishlist-modal__close');
+      const overlay = wishlistModal.querySelector('.wishlist-modal__overlay');
+      const continueShoppingBtn = wishlistModal.querySelector('.wishlist-modal__continue-shopping');
+      const removeButtons = wishlistModal.querySelectorAll('.wishlist-modal__remove');
+      const addToCartButtons = wishlistModal.querySelectorAll('.wishlist-modal__add-to-cart-btn');
+
+      function checkWishlistStatus() {
+        const productId = wishlistTrigger?.dataset.productId;
+        if (!productId) return false;
+        
+        const wishlistItems = wishlistModal.querySelectorAll('.wishlist-modal__item');
+        let isInWishlist = false;
+        
+        wishlistItems.forEach(item => {
+          // Check if current product is in wishlist
+          // You can add data-product-id to items if needed
+          const itemProductId = item.dataset.productId || item.querySelector('[data-product-id]')?.dataset.productId;
+          if (itemProductId === productId) {
+            isInWishlist = true;
+          }
+        });
+        
+        // Check localStorage as well
+        const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+        if (wishlist.find(item => item.productId === productId)) {
+          isInWishlist = true;
+        }
+        
+        // Toggle active class
+        if (isInWishlist) {
+          wishlistTrigger.classList.add('wishlist-active');
+        } else {
+          wishlistTrigger.classList.remove('wishlist-active');
+        }
+        
+        return isInWishlist;
+      }
+
+      function openModal() {
+        wishlistModal.setAttribute('data-visible', 'true');
+        document.body.style.overflow = 'hidden';
+        // Check wishlist status when opening modal
+        checkWishlistStatus();
+      }
+
+      function closeModal() {
+        wishlistModal.setAttribute('data-visible', 'false');
+        document.body.style.overflow = '';
+      }
+
+      wishlistTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        const productId = wishlistTrigger.dataset.productId;
+        const isActive = wishlistTrigger.classList.contains('wishlist-active');
+        
+        if (isActive) {
+          // If already in wishlist, just open modal
+          openModal();
+        } else {
+          // Add to wishlist and mark as active
+          const wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+          if (!wishlist.find(item => item.productId === productId)) {
+            wishlist.push({
+              productId: productId,
+              addedAt: new Date().toISOString()
+            });
+            localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            wishlistTrigger.classList.add('wishlist-active');
+          }
+          openModal();
+        }
+        
+        return false;
+      });
+      
+      // Check initial wishlist status on page load
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', checkWishlistStatus);
+      } else {
+        checkWishlistStatus();
+      }
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      if (continueShoppingBtn) {
+        continueShoppingBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && wishlistModal.getAttribute('data-visible') === 'true') {
+          closeModal();
+        }
+      });
+
+      // Handle remove item
+      removeButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const item = btn.closest('.wishlist-modal__item');
+          if (item) {
+            const productId = item.dataset.productId || wishlistTrigger?.dataset.productId;
+            
+            // Remove from localStorage if exists
+            if (productId) {
+              let wishlist = JSON.parse(localStorage.getItem('wishlist') || '[]');
+              wishlist = wishlist.filter(item => item.productId !== productId);
+              localStorage.setItem('wishlist', JSON.stringify(wishlist));
+            }
+            
+            item.remove();
+            // Update count
+            const countElement = wishlistModal.querySelector('.wishlist-modal__count');
+            const items = wishlistModal.querySelectorAll('.wishlist-modal__item');
+            if (countElement) {
+              countElement.textContent = items.length;
+            }
+            
+            // Update wishlist status
+            checkWishlistStatus();
+            
+            // If no items left, close modal or show empty state
+            if (items.length === 0) {
+              closeModal();
+            }
+          }
+        });
+      });
+
+      // Handle add to cart
+      addToCartButtons.forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          // Here you can add logic to add item to cart
+          // For now, just show a message or trigger cart add
+          const item = btn.closest('.wishlist-modal__item');
+          if (item) {
+            // You can get product data from the item and add to cart
+            console.log('Add to cart clicked');
+          }
+        });
+      });
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initWishlistModal);
+    } else {
+      initWishlistModal();
+    }
+  })();
+
+  // Compare Modal
+  (function() {
+    function initCompareModal() {
+      const compareTrigger = document.querySelector('.compare-trigger');
+      const compareModal = document.getElementById('compare-modal');
+      
+      if (!compareTrigger || !compareModal) {
+        // Retry if elements not found yet
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initCompareModal);
+        } else {
+          setTimeout(initCompareModal, 100);
+        }
+        return;
+      }
+
+      const closeBtn = compareModal.querySelector('.compare-modal__close');
+      const overlay = compareModal.querySelector('.compare-modal__overlay');
+
+      function openModal() {
+        compareModal.setAttribute('data-visible', 'true');
+        document.body.style.overflow = 'hidden';
+        
+        // Sync field visibility when opening modal
+        const settingsPopup = document.getElementById('compare-settings-popup');
+        if (settingsPopup) {
+          const fieldCheckboxes = settingsPopup.querySelectorAll('.compare-settings-popup__field-checkbox');
+          fieldCheckboxes.forEach(checkbox => {
+            const fieldName = checkbox.dataset.fieldName;
+            const rows = compareModal.querySelectorAll(`.compare-modal__row[data-field="${fieldName}"]`);
+            rows.forEach(row => {
+              if (checkbox.checked) {
+                row.style.display = 'flex';
+              } else {
+                row.style.display = 'none';
+              }
+            });
+          });
+        }
+
+        // Render compare list products into table when opening
+        if (typeof renderCompareTable === 'function') {
+          renderCompareTable();
+        }
+
+        if (typeof renderCompareMiniBar === 'function') {
+          renderCompareMiniBar();
+        }
+      }
+
+      function closeModal() {
+        compareModal.setAttribute('data-visible', 'false');
+        document.body.style.overflow = '';
+        const addMenu = document.getElementById('compare-add-menu');
+        if (addMenu) addMenu.setAttribute('data-open', 'false');
+      }
+
+      compareTrigger.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openModal();
+        return false;
+      });
+
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      if (overlay) {
+        overlay.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          closeModal();
+        });
+      }
+
+      // Close on Escape key
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && compareModal.getAttribute('data-visible') === 'true') {
+          closeModal();
+        }
+      });
+
+      // Action buttons
+      const printBtn = document.getElementById('compare-print-btn');
+      const shareBtn = document.getElementById('compare-share-btn');
+      const addBtn = document.getElementById('compare-add-btn');
+      const compareMiniList = document.getElementById('compare-mini-list');
+      const compareMiniCta = document.getElementById('compare-mini-cta');
+
+      // Print functionality
+      if (printBtn) {
+        printBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          // Create a new window for printing
+          const printWindow = window.open('', '_blank');
+          const modalContent = compareModal.querySelector('.compare-modal__content');
+          
+          if (printWindow && modalContent) {
+            printWindow.document.write(`
+              <!DOCTYPE html>
+              <html>
+                <head>
+                  <title>Compare Products - ${document.title}</title>
+                  <style>
+                    body { font-family: Arial, sans-serif; padding: 20px; }
+                    table { width: 100%; border-collapse: collapse; }
+                    th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                    th { background-color: #333; color: white; font-weight: bold; }
+                    img { max-width: 150px; height: auto; }
+                    .product-title { font-weight: bold; font-size: 1.1em; }
+                  </style>
+                </head>
+                <body>
+                  <h1>Compare Products</h1>
+                  ${modalContent.innerHTML}
+                </body>
+              </html>
+            `);
+            printWindow.document.close();
+            printWindow.focus();
+            setTimeout(() => {
+              printWindow.print();
+              printWindow.close();
+            }, 250);
+          } else {
+            // Fallback: print current page
+            window.print();
+          }
+        });
+      }
+
+      // Share functionality
+      if (shareBtn) {
+        shareBtn.addEventListener('click', async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          
+          const productUrl = window.location.href;
+          const shareData = {
+            title: 'Compare Products',
+            text: 'Check out this product comparison',
+            url: productUrl
+          };
+
+          try {
+            if (navigator.share) {
+              await navigator.share(shareData);
+            } else {
+              // Fallback: copy to clipboard
+              await navigator.clipboard.writeText(productUrl);
+              const originalContent = shareBtn.innerHTML;
+              shareBtn.innerHTML = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17L4 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+              setTimeout(() => {
+                shareBtn.innerHTML = originalContent;
+              }, 2000);
+            }
+          } catch (err) {
+            // User cancelled or error occurred
+            console.log('Share cancelled or error:', err);
+          }
+        });
+      }
+
+      // Helpers for compare rendering
+      const headerRow = compareModal.querySelector('.compare-modal__row--header');
+      const dataRows = Array.from(compareModal.querySelectorAll('.compare-modal__row[data-field]'));
+
+      const formatMoney = (value) => {
+        if (typeof value === 'number') {
+          try {
+            if (window.Shopify && typeof window.Shopify.formatMoney === 'function') {
+              return window.Shopify.formatMoney(value, window.Shopify.money_format || undefined);
+            }
+          } catch (_) {}
+          return `${(value / 100).toFixed(2)}`;
+        }
+        return value || '';
+      };
+
+      const currentProductDetail = {
+        id: {{ product.id | json }},
+        title: {{ product.title | json }},
+        handle: {{ product.handle | json }},
+        image: {{ product.featured_image | image_url: width: 200 | json }},
+        price: {{ product.selected_or_first_available_variant.price | json }},
+        priceFormatted: {{ product.selected_or_first_available_variant.price | money | json }},
+        sku: {{ product.selected_or_first_available_variant.sku | json }},
+        available: {{ product.selected_or_first_available_variant.available | json }},
+        inventory_quantity: {{ product.selected_or_first_available_variant.inventory_quantity | json }},
+        inventory_policy: {{ product.selected_or_first_available_variant.inventory_policy | json }},
+        inventory_management: {{ product.selected_or_first_available_variant.inventory_management | json }},
+        weight: {{ product.selected_or_first_available_variant.weight | json }},
+        weight_unit: {{ product.selected_or_first_available_variant.weight_unit | json }},
+        description: {{ product.description | strip_newlines | json }},
+        variant_id: {{ product.selected_or_first_available_variant.id | json }},
+        url: {{ product.selected_or_first_available_variant.url | json }}
+      };
+
+      const clearProductCells = () => {
+        if (headerRow) {
+          headerRow.querySelectorAll('.compare-modal__cell--product').forEach((cell) => cell.remove());
+        }
+        dataRows.forEach((row) => {
+          row.querySelectorAll('.compare-modal__cell--value').forEach((cell) => cell.remove());
+        });
+      };
+
+      const createProductCell = (product) => {
+        const cell = document.createElement('div');
+        cell.className = 'compare-modal__cell compare-modal__cell--product';
+        cell.innerHTML = `
+          ${product.image ? `<div class="compare-modal__product-image"><img src="${product.image}" alt="${product.title || ''}" loading="lazy"></div>` : ''}
+          <div class="compare-modal__product-title">${product.title || ''}</div>
+        `;
+        return cell;
+      };
+
+      const createValueCell = (html) => {
+        const cell = document.createElement('div');
+        cell.className = 'compare-modal__cell compare-modal__cell--value';
+        cell.innerHTML = html;
+        return cell;
+      };
+
+      const productFromJson = (json) => {
+        if (!json) return null;
+        const variant = json.variants?.find((v) => v.available) || json.variants?.[0];
+        return {
+          id: json.id,
+          title: json.title,
+          handle: json.handle,
+          image: json.featured_image,
+          price: variant?.price,
+          priceFormatted: variant?.price ? formatMoney(variant.price) : '',
+          sku: variant?.sku,
+          available: variant?.available,
+          inventory_quantity: variant?.inventory_quantity,
+          inventory_policy: variant?.inventory_policy,
+          inventory_management: variant?.inventory_management,
+          weight: variant?.grams,
+          weight_unit: 'g',
+          description: json.body_html,
+          variant_id: variant?.id,
+          url: variant?.url || `/products/${json.handle}?variant=${variant?.id}`,
+        };
+      };
+
+      const fetchProductByHandle = async (handle) => {
+        if (!handle) return null;
+        try {
+          const res = await fetch(`/products/${handle}.js`);
+          if (!res.ok) throw new Error('not ok');
+          const data = await res.json();
+          return productFromJson(data);
+        } catch (err) {
+          return null;
+        }
+      };
+
+      const renderCompareTable = async () => {
+        if (!headerRow || !dataRows.length) return;
+        clearProductCells();
+
+        const compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+        if (!compareList.length) return;
+
+          const tableEl = compareModal.querySelector('.compare-modal__table');
+
+        const products = [];
+        for (const item of compareList) {
+          if (String(item.id) === String(currentProductDetail.id)) {
+            products.push(currentProductDetail);
+            continue;
+          }
+          const fetched = await fetchProductByHandle(item.handle);
+          if (fetched) {
+            products.push(fetched);
+          } else {
+            products.push({
+              id: item.id,
+              title: item.title,
+              handle: item.handle,
+              image: item.image,
+              price: item.price,
+              priceFormatted: formatMoney(item.price),
+              available: true,
+            });
+          }
+        }
+
+        // Header row
+        products.forEach((p) => {
+          headerRow.appendChild(createProductCell(p));
+        });
+
+        if (tableEl) {
+          tableEl.style.setProperty('--compare-columns', products.length);
+        }
+
+        const getAvailability = (p) => {
+          if (p.inventory_management === 'shopify') {
+            if ((p.inventory_quantity ?? 0) > 0) return 'In Stock';
+            if (p.inventory_policy === 'continue') return 'In Stock';
+            return 'Out of Stock';
+          }
+          return p.available ? 'In Stock' : 'Out of Stock';
+        };
+
+        const getStock = (p) => {
+          if (p.inventory_management === 'shopify') return p.inventory_quantity ?? 'N/A';
+          return 'N/A';
+        };
+
+        const getWeight = (p) => {
+          if (!p.weight || p.weight <= 0) return 'N/A';
+          if (p.weight_unit === 'kg' || p.weight_unit === 'lb') return `${p.weight} ${p.weight_unit}`;
+          return `${(p.weight / 1000).toFixed(2)} kg`;
+        };
+
+        const addToCartCell = (p) => {
+          if (!p.available || !p.variant_id) return 'N/A';
+          return `
+            <form action="/cart/add" method="post" enctype="multipart/form-data" style="display: inline;">
+              <input type="hidden" name="id" value="${p.variant_id}">
+              <input type="hidden" name="quantity" value="1">
+              <button type="submit" class="compare-modal__add-to-cart-btn">ADD TO CART</button>
+            </form>
+          `;
+        };
+
+        const fieldRenderers = {
+          sku: (p) => p.sku || 'N/A',
+          rating: () => 'N/A',
+          price: (p) => p.priceFormatted || formatMoney(p.price) || 'N/A',
+          stock: (p) => getStock(p),
+          availability: (p) => getAvailability(p),
+          'add-to-cart': (p) => addToCartCell(p),
+          content: (p) => (p.description ? p.description : 'N/A'),
+          weight: (p) => getWeight(p),
+          dimension: () => 'N/A',
+        };
+
+        dataRows.forEach((row) => {
+          const field = row.dataset.field;
+          const renderer = fieldRenderers[field];
+          products.forEach((p) => {
+            const html = renderer ? renderer(p) : '';
+            row.appendChild(createValueCell(html));
+          });
+        });
+      };
+
+      const renderCompareMiniBar = () => {
+        if (!compareMiniList) return;
+        const compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+        if (!compareList.length) {
+          compareMiniList.innerHTML = '';
+          return;
+        }
+        compareMiniList.innerHTML = compareList
+          .map(
+            (item) => `
+              <div class="compare-mini__thumb" data-id="${item.id}" title="${item.title || ''}">
+                ${item.image ? `<img src="${item.image}" alt="${item.title || ''}" loading="lazy">` : ''}
+                <button class="compare-mini__remove" data-remove-id="${item.id}" aria-label="Remove ${item.title || ''}">×</button>
+              </div>
+            `
+          )
+          .join('');
+      };
+
+      if (compareMiniList) {
+        compareMiniList.addEventListener('click', (e) => {
+          const removeBtn = e.target.closest('[data-remove-id]');
+          if (!removeBtn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const removeId = String(removeBtn.dataset.removeId || '');
+          if (!removeId) return;
+          let compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+          compareList = compareList.filter((item) => String(item.id) !== removeId);
+          localStorage.setItem('compareList', JSON.stringify(compareList));
+          renderCompareMiniBar();
+          renderCompareTable();
+        });
+      }
+
+      // Add to compare functionality with search menu
+      if (addBtn) {
+        const addMenu = document.getElementById('compare-add-menu');
+        const addMenuInput = addMenu?.querySelector('.compare-add-menu__input');
+        const addMenuResults = document.getElementById('compare-add-menu-results');
+        const addMenuEmpty = document.getElementById('compare-add-menu-empty');
+        const addMenuClose = addMenu?.querySelector('.compare-add-menu__close');
+        const addMenuCurrentBtn = addMenu?.querySelector('[data-add-current]');
+        const addMenuCurrentAdded = addMenu?.querySelector('#compare-add-menu-current-added');
+        const defaultSearchTerm = 'a';
+        const maxCompareItems = 3;
+        let searchTimeout = null;
+
+        const addProductToCompare = (productData) => {
+          if (!productData?.id) return;
+          const normalizedId = String(productData.id);
+          let compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+
+          if (compareList.find((item) => String(item.id) === normalizedId)) {
+            alert('This product is already in compare list.');
+            return;
+          }
+
+          if (compareList.length >= maxCompareItems) {
+            alert(`You can compare up to ${maxCompareItems} products at a time. Please remove one first.`);
+            return;
+          }
+
+          compareList.push({
+            id: normalizedId,
+            title: productData.title,
+            handle: productData.handle,
+            image: productData.image,
+            price: productData.price,
+            variant_id: productData.variant_id,
+            priceFormatted: productData.priceFormatted,
+          });
+          localStorage.setItem('compareList', JSON.stringify(compareList));
+
+          // Visual feedback on add button
+          addBtn.style.opacity = '1';
+          const originalTransform = addBtn.style.transform;
+          addBtn.style.transform = 'scale(1.1)';
+          setTimeout(() => {
+            addBtn.style.transform = originalTransform;
+          }, 180);
+
+          renderCompareTable();
+          renderCompareMiniBar();
+          updateCurrentAddState();
+        };
+
+        const renderResults = (items) => {
+          if (!addMenuResults) return;
+          if (!items || !items.length) {
+            addMenuResults.innerHTML = '';
+            if (addMenuEmpty) addMenuEmpty.textContent = 'No products found.';
+            if (addMenuEmpty) addMenuEmpty.style.display = 'block';
+            return;
+          }
+          if (addMenuEmpty) addMenuEmpty.style.display = 'none';
+          const currentCompare = JSON.parse(localStorage.getItem('compareList') || '[]').map((p) => String(p.id));
+            addMenuResults.innerHTML = items
+              .map((item) => {
+                const img = item.image ? `<img src="${item.image}" alt="${item.title}" loading="lazy">` : '';
+              const isAdded = currentCompare.includes(String(item.id));
+                return `
+                  <div class="compare-add-menu__item" data-product-id="${item.id}" data-product-handle="${item.handle || ''}">
+                    <div class="compare-add-menu__thumb">${img}</div>
+                    <div class="compare-add-menu__info">
+                      <div class="compare-add-menu__name">${item.title}</div>
+                    </div>
+                  ${
+                    isAdded
+                      ? '<span class="compare-add-menu__added">Added</span>'
+                      : `<button class="compare-add-menu__add" data-product-id="${item.id}" aria-label="Add ${item.title}">+</button>`
+                  }
+                  </div>
+                `;
+              })
+              .join('');
+        };
+
+        const searchProducts = async (term, force = false) => {
+          const normalized = term ? term.trim() : '';
+          if (!force && normalized.length < 2) {
+            if (addMenuEmpty) addMenuEmpty.textContent = 'Type at least 2 characters to search products.';
+            if (addMenuEmpty) addMenuEmpty.style.display = 'block';
+            if (addMenuResults) addMenuResults.innerHTML = '';
+            return;
+          }
+
+          try {
+            const termToUse = normalized || defaultSearchTerm;
+            const url = `/search/suggest.json?q=${encodeURIComponent(termToUse)}&resources[type]=product&resources[limit]=15&resources[options][fields]=title,variants.title,product_type,variants.sku&resources[options][unavailable_products]=show`;
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Search failed');
+            const data = await res.json();
+            const products = data?.resources?.results?.products || [];
+            const mapped = products.map((p) => ({
+              id: p.id,
+              title: p.title,
+              handle: p.handle,
+              image: p.image,
+              price: p.price || p.price_min || p.price_max,
+            }));
+            renderResults(mapped);
+          } catch (err) {
+            if (addMenuEmpty) addMenuEmpty.textContent = 'Unable to load products. Please try again.';
+            if (addMenuEmpty) addMenuEmpty.style.display = 'block';
+            if (addMenuResults) addMenuResults.innerHTML = '';
+          }
+        };
+
+        const updateCurrentAddState = () => {
+          const compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+          const isAdded = compareList.some((p) => String(p.id) === String(currentProductDetail.id));
+          if (addMenuCurrentBtn) addMenuCurrentBtn.style.display = isAdded ? 'none' : 'inline-flex';
+          if (addMenuCurrentAdded) addMenuCurrentAdded.style.display = isAdded ? 'inline-flex' : 'none';
+        };
+
+        const openAddMenu = () => {
+          if (!addMenu) return;
+          addMenu.setAttribute('data-open', 'true');
+          addMenuInput?.focus();
+          // Preload a list so menu is not empty
+          searchProducts(addMenuInput?.value || defaultSearchTerm, true);
+          if (addMenuEmpty) addMenuEmpty.style.display = 'none';
+          updateCurrentAddState();
+        };
+
+        const closeAddMenu = () => {
+          if (!addMenu) return;
+          addMenu.setAttribute('data-open', 'false');
+        };
+
+        addBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const isOpen = addMenu?.getAttribute('data-open') === 'true';
+          if (isOpen) {
+            closeAddMenu();
+          } else {
+            openAddMenu();
+          }
+        });
+
+        if (addMenuClose) {
+          addMenuClose.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeAddMenu();
+          });
+        }
+
+        if (addMenuInput) {
+          addMenuInput.addEventListener('input', (e) => {
+            const term = e.target.value;
+            if (searchTimeout) clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => searchProducts(term), 220);
+          });
+        }
+
+        if (addMenuResults) {
+          addMenuResults.addEventListener('click', async (e) => {
+            const target = e.target;
+            const productId = target?.dataset?.productId;
+            if (!productId) return;
+
+            const itemEl = target.closest('.compare-add-menu__item');
+            if (!itemEl) return;
+
+            const title = itemEl.querySelector('.compare-add-menu__name')?.textContent?.trim();
+            const imgEl = itemEl.querySelector('img');
+            const handle = itemEl.dataset.productHandle || itemEl.dataset.handle;
+            let productData = {
+              id: productId,
+              title: title || 'Product',
+              handle,
+              image: imgEl?.getAttribute('src'),
+            };
+
+            // Enrich with full product data so table fields populate
+            const fetched = await fetchProductByHandle(handle);
+            if (fetched) {
+              productData = fetched;
+            }
+
+            addProductToCompare(productData);
+            closeAddMenu();
+          });
+        }
+
+        if (addMenuCurrentBtn) {
+          addMenuCurrentBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            addProductToCompare(currentProductDetail);
+            closeAddMenu();
+          });
+        }
+
+        // Close on outside click
+        document.addEventListener('click', (event) => {
+          const isOpen = addMenu?.getAttribute('data-open') === 'true';
+          if (!isOpen) return;
+          if (addMenu?.contains(event.target) || addBtn.contains(event.target)) return;
+          closeAddMenu();
+        });
+
+        // Close on Escape
+        document.addEventListener('keydown', (event) => {
+          if (event.key === 'Escape') {
+            closeAddMenu();
+          }
+        });
+
+        // Initial state of add button (opacity hint)
+        const compareList = JSON.parse(localStorage.getItem('compareList') || '[]');
+        const isInCompare = compareList.find((item) => String(item.id) === String(currentProductDetail.id));
+        addBtn.style.opacity = isInCompare ? '1' : '0.9';
+      }
+
+      // Settings popup
+      const settingsBtn = compareModal.querySelector('.compare-modal__settings-btn');
+      const settingsPopup = document.getElementById('compare-settings-popup');
+      
+      if (settingsBtn && settingsPopup) {
+        const settingsCloseBtn = settingsPopup.querySelector('.compare-settings-popup__close');
+        const fieldCheckboxes = settingsPopup.querySelectorAll('.compare-settings-popup__field-checkbox');
+        const fieldsContainer = settingsPopup.querySelector('.compare-settings-popup__fields');
+        
+        function openSettings() {
+          settingsPopup.setAttribute('data-visible', 'true');
+        }
+        
+        function closeSettings() {
+          settingsPopup.setAttribute('data-visible', 'false');
+        }
+        
+        settingsBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const isVisible = settingsPopup.getAttribute('data-visible') === 'true';
+          if (isVisible) {
+            closeSettings();
+          } else {
+            openSettings();
+          }
+        });
+        
+        if (settingsCloseBtn) {
+          settingsCloseBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            closeSettings();
+          });
+        }
+        
+        // Function to update field visibility
+        function updateFieldVisibility(fieldName, isVisible) {
+          const rows = compareModal.querySelectorAll(`.compare-modal__row[data-field="${fieldName}"]`);
+          rows.forEach(row => {
+            if (isVisible) {
+              row.style.display = 'flex';
+            } else {
+              row.style.display = 'none';
+            }
+          });
+        }
+        
+        // Sync initial state when opening settings
+        function syncFieldVisibility() {
+          fieldCheckboxes.forEach(checkbox => {
+            const fieldName = checkbox.dataset.fieldName;
+            updateFieldVisibility(fieldName, checkbox.checked);
+          });
+        }
+        
+        // Handle field visibility on change
+        fieldCheckboxes.forEach(checkbox => {
+          checkbox.addEventListener('change', (e) => {
+            e.stopPropagation();
+            const fieldName = checkbox.dataset.fieldName;
+            updateFieldVisibility(fieldName, checkbox.checked);
+          });
+        });
+        
+        // Sync visibility when opening settings popup
+        const originalOpenSettings = openSettings;
+        openSettings = function() {
+          originalOpenSettings();
+          // Small delay to ensure popup is visible
+          setTimeout(() => {
+            syncFieldVisibility();
+          }, 10);
+        };
+        
+        // Drag and drop functionality
+        if (fieldsContainer) {
+          let draggedElement = null;
+          
+          Array.from(fieldsContainer.children).forEach(field => {
+            field.draggable = true;
+            
+            field.addEventListener('dragstart', (e) => {
+              draggedElement = field;
+              field.classList.add('dragging');
+              e.dataTransfer.effectAllowed = 'move';
+            });
+            
+            field.addEventListener('dragend', () => {
+              field.classList.remove('dragging');
+            });
+            
+            field.addEventListener('dragover', (e) => {
+              e.preventDefault();
+              e.dataTransfer.dropEffect = 'move';
+              
+              const afterElement = getDragAfterElement(fieldsContainer, e.clientY);
+              if (afterElement == null) {
+                fieldsContainer.appendChild(draggedElement);
+              } else {
+                fieldsContainer.insertBefore(draggedElement, afterElement);
+              }
+            });
+          });
+          
+          function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.compare-settings-popup__field:not(.dragging)')];
+            
+            return draggableElements.reduce((closest, child) => {
+              const box = child.getBoundingClientRect();
+              const offset = y - box.top - box.height / 2;
+              
+              if (offset < 0 && offset > closest.offset) {
+                return { offset: offset, element: child };
+              } else {
+                return closest;
+              }
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+          }
+        }
+      }
+    }
+
+    // Initialize when DOM is ready
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initCompareModal);
+    } else {
+      initCompareModal();
+    }
+  })();
+</script>
 
 {% schema %}
 {

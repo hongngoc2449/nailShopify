@@ -234,6 +234,21 @@
 
       if (tabs.length === 0 || productContainers.length === 0) return;
 
+      function refreshSlides(container) {
+        // When a container was hidden, slideshows may keep all slides aria-hidden until a user hovers.
+        // Nudge each slideshow to re-select the current slide so the first image becomes visible immediately.
+        const slideshows = container.querySelectorAll('slideshow-component');
+
+        slideshows.forEach((slideshow) => {
+          requestAnimationFrame(() => {
+            // Force a reselection even if the current index matches to reset aria-hidden state.
+            const targetIndex = Number.isInteger(slideshow.current) ? slideshow.current : 0;
+            slideshow.current = -1;
+            slideshow.select?.(targetIndex, undefined, { animate: false });
+          });
+        });
+      }
+
       function switchCollection(collectionId) {
         if (!collectionId) return;
 
@@ -252,6 +267,7 @@
           const containerId = container.dataset.collectionId;
           if (containerId === collectionId) {
             container.classList.remove('hidden');
+            refreshSlides(container);
           } else {
             container.classList.add('hidden');
           }

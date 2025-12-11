@@ -574,9 +574,8 @@
     </div>
     <div class="product-media-feature" style="flex: 1; display: flex; align-items: center; gap: 10px; padding: 14px 16px; background-color: #f3f4fc; border-right: 1px solid rgba(0, 0, 0, 0.08);">
       <svg width="24" height="24" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" style="flex-shrink: 0; color: #47486f;">
-        <circle cx="7" cy="10" r="3.5" fill="#47486f" fill-opacity="0.9"/>
-        <circle cx="13" cy="10" r="3.5" fill="#47486f" fill-opacity="0.9"/>
-        <path d="M7 6.5C7 5.1 8.1 4 9.5 4C10.9 4 12 5.1 12 6.5V13.5C12 14.9 10.9 16 9.5 16C8.1 16 7 14.9 7 13.5V6.5Z" fill="#47486f" fill-opacity="0.5"/>
+        <path d="M1.16154 11.8423L8.09186 18.829C8.28991 19.0287 8.61108 19.0284 8.80882 18.8285L18.839 8.68572C18.9337 8.58998 18.9868 8.46032 18.9868 8.32514V1.53212C18.9868 1.25006 18.76 1.02141 18.4802 1.02141L11.387 1.02147C11.2527 1.02147 11.1238 1.07529 11.0288 1.17108L1.16151 11.1201C0.963704 11.3195 0.963715 11.6428 1.16154 11.8423ZM20 1.53212C20 0.685947 19.3196 -6.58649e-06 18.4802 0L11.387 5.82026e-05C10.9839 6.15389e-05 10.5973 0.161509 10.3123 0.448879L0.445049 10.3979C-0.148378 10.9962 -0.148346 11.9662 0.445123 12.5645L7.37544 19.5513C7.96958 20.1502 8.9331 20.1495 9.52633 19.5496L19.5565 9.40686C19.8405 9.11967 20 8.73068 20 8.32514V1.53212Z" fill="#47486f" fill-rule="evenodd"/>
+        <path d="M15.9028 8.22958C14.7801 9.36148 12.9597 9.36148 11.837 8.22958C10.7142 7.09769 10.7142 5.26253 11.837 4.13064C12.9597 2.99875 14.7801 2.99875 15.9028 4.13064C17.0256 5.26253 17.0256 7.09769 15.9028 8.22958ZM12.5534 7.50734C13.2805 8.24034 14.4593 8.24034 15.1864 7.50734C15.9135 6.77433 15.9135 5.58589 15.1864 4.85289C14.4593 4.11988 13.2805 4.11988 12.5534 4.85289C11.8263 5.58589 11.8263 6.77433 12.5534 7.50734Z" fill="#47486f"/>
       </svg>
       <span style="font-size: 0.875rem; color: #47486f; font-weight: 500; line-height: 1.4;">Lowest Price</span>
     </div>
@@ -756,28 +755,55 @@
 
   @media screen and (max-width: 749px) {
     .product-media-features {
-      flex-direction: column;
+      flex-direction: row;
       gap: 0;
       padding-top: 12px;
       margin-top: 12px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      /* Ẩn scrollbar nhưng vẫn scroll được */
+      scrollbar-width: thin;
+      scrollbar-color: rgba(0, 0, 0, 0.2) transparent;
+    }
+
+    .product-media-features::-webkit-scrollbar {
+      height: 4px;
+    }
+
+    .product-media-features::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .product-media-features::-webkit-scrollbar-thumb {
+      background-color: rgba(0, 0, 0, 0.2);
+      border-radius: 2px;
     }
 
     .product-media-feature {
-      border-right: none !important;
-      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+      flex: 0 0 auto;
+      min-width: 85%;
+      max-width: 85%;
+      scroll-snap-align: start;
+      border-right: 1px solid rgba(0, 0, 0, 0.08) !important;
+      border-bottom: none !important;
+      margin-right: 8px;
     }
 
     .product-media-feature:last-child {
-      border-bottom: none;
-      border-top-right-radius: 0;
-      border-bottom-left-radius: 4px;
+      border-right: none !important;
+      border-top-right-radius: 4px;
       border-bottom-right-radius: 4px;
+      border-bottom-left-radius: 0;
+      margin-right: 0;
     }
 
     .product-media-feature:first-child {
       border-top-left-radius: 4px;
-      border-top-right-radius: 4px;
-      border-bottom-left-radius: 0;
+      border-bottom-left-radius: 4px;
+      border-top-right-radius: 0;
     }
 
     .product-media-feature svg {
