@@ -439,8 +439,14 @@
   }
 
   @media screen and (min-width: 750px) {
+    /* Remove excessive min-height on desktop to eliminate spacing - use only aspect ratio calculation */
     .hero--has-aspect-ratio:not(.hero--auto-height) .hero__container {
-      min-height: max(var(--hero-min-height), calc(50vw / var(--hero-image-aspect-ratio)));
+      min-height: calc(50vw / var(--hero-image-aspect-ratio)) !important;
+    }
+    
+    /* Override hero element min-height on desktop to remove spacing */
+    .hero--has-aspect-ratio:not(.hero--auto-height) {
+      min-height: auto !important;
     }
   }
 

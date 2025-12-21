@@ -23,6 +23,7 @@
     section--{{ section.settings.section_width }}
     color-{{ section.settings.color_scheme }}
     section-resource-list
+    {% if section.settings.layout_type == 'carousel' %}collection-list-carousel{% endif %}
     spacing-style
     gap-style
   "
@@ -69,6 +70,67 @@
     test_id: 'collections-list-grid'
   %}
 </div>
+
+{% stylesheet %}
+  /* Limit carousel to show only 4 collections at a time on desktop */
+  {% if section.settings.layout_type == 'carousel' %}
+    /* On desktop, ensure only 4 items are visible and hide overflow */
+    @media screen and (min-width: 750px) {
+      /* CRITICAL: Set peek size to 0 to prevent showing next slide */
+      .collection-list-carousel .resource-list__carousel {
+        --peek-next-slide-size: 0px !important;
+        overflow: hidden !important;
+        position: relative;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      /* CRITICAL: Hide overflow on container - this is the key to clipping items */
+      .collection-list-carousel .resource-list__carousel slideshow-container {
+        overflow: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        position: relative;
+      }
+
+      /* CRITICAL: Force slides container to respect parent overflow */
+      /* base.css sets overflow-x: scroll, but parent overflow:hidden will clip */
+      .collection-list-carousel .resource-list__carousel slideshow-slides {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scroll-snap-type: x mandatory;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+      }
+
+      /* Ensure individual slides don't break out */
+      .collection-list-carousel .resource-list__carousel .resource-list__slide {
+        flex-shrink: 0;
+        min-width: 0;
+      }
+
+      /* Ensure section content wrapper also respects overflow */
+      .collection-list-carousel .section-resource-list__content {
+        overflow: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      /* CRITICAL: Ensure resource-list wrapper also clips */
+      .collection-list-carousel .resource-list.force-full-width {
+        overflow: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      /* Double-check: Ensure all parent containers clip overflow */
+      .collection-list-carousel > * {
+        overflow-x: hidden !important;
+      }
+    }
+  {% endif %}
+{% endstylesheet %}
 
 {% schema %}
 {

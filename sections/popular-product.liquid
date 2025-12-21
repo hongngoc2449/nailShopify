@@ -11,6 +11,7 @@
     section
     section--{{ section.settings.section_width }}
     color-{{ section.settings.color_scheme }}
+    section-resource-list
     spacing-style
     gap-style
   "
@@ -46,59 +47,96 @@
     </div>
   {% endif %}
 
-  {%- comment -%} Products Grid {%- endcomment -%}
-  <div class="popular-product-section__products">
-    {% if collection_list != blank and collection_list.size > 0 %}
-      {% for collection in collection_list %}
-        <div
-          class="popular-product-collection-products{% unless forloop.first %} hidden{% endunless %}"
-          data-collection-id="{{ collection.id }}"
-          data-collection-handle="{{ collection.handle }}"
-        >
-          {% capture list_items %}
-            {% if collection.products_count > 0 %}
-              {% for product in collection.products limit: max_items %}
-                <div class="resource-list__item">
-                  {% # theme-check-disable UniqueStaticBlockId %}
-                    {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: product %}
-                  {% # theme-check-enable UniqueStaticBlockId %}
+  {%- comment -%} Products Grid - Grouped by 8 products per slide {%- endcomment -%}
+  {% if collection_list != blank and collection_list.size > 0 %}
+    {% for collection in collection_list %}
+      <div
+        class="popular-product-collection-products{% unless forloop.first %} hidden{% endunless %}"
+        data-collection-id="{{ collection.id }}"
+        data-collection-handle="{{ collection.handle }}"
+      >
+        {% liquid
+          assign products_per_slide = 8
+          assign all_products_list = collection.products
+          if max_items < 100
+            assign all_products_list = collection.products | limit: max_items
+          endif
+          assign total_products = all_products_list.size
+          assign total_slides = total_products | divided_by: products_per_slide
+          assign remainder = total_products | modulo: products_per_slide
+          if remainder > 0
+            assign total_slides = total_slides | plus: 1
+          endif
+        %}
+
+        {% capture slideshow_slides %}
+          {% assign product_index = 0 %}
+          {% for i in (0..total_slides) %}
+            {% if i < total_slides %}
+              {% capture slide_content %}
+                <div 
+                  class="popular-product-slide-grid resource-list resource-list--grid"
+                  style="
+                    --resource-list-column-gap-desktop: {{ section.settings.columns_gap }}px;
+                    --resource-list-row-gap-desktop: {{ section.settings.rows_gap }}px;
+                    --resource-list-columns: repeat(4, 1fr);
+                    --resource-list-columns-mobile: repeat(2, 1fr);
+                  "
+                >
+                  {% for j in (1..products_per_slide) %}
+                    {% if product_index < total_products %}
+                      {% assign current_product = all_products_list[product_index] %}
+                      {% if current_product %}
+                        <div class="resource-list__item">
+                          {% # theme-check-disable UniqueStaticBlockId %}
+                            {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: current_product %}
+                          {% # theme-check-enable UniqueStaticBlockId %}
+                        </div>
+                      {% endif %}
+                      {% assign product_index = product_index | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
                 </div>
-                {% unless forloop.last %}
-                  <!--@list/split-->
-                {% endunless %}
-              {% endfor %}
-            {% else %}
-              {% for i in (1..max_items) %}
-                <div class="resource-list__item">
-                  {% # theme-check-disable UniqueStaticBlockId %}
-                    {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
-                  {% # theme-check-enable UniqueStaticBlockId %}
-                </div>
-                {% unless forloop.last %}
-                  <!--@list/split-->
-                {% endunless %}
-              {% endfor %}
+              {% endcapture %}
+              
+              {% render 'slideshow-slide',
+                index: i,
+                children: slide_content,
+                class: 'popular-product-slide'
+              %}
             {% endif %}
+          {% endfor %}
+        {% endcapture %}
+
+        {% if total_slides > 1 %}
+          {% capture slideshow_arrows %}
+            {% render 'slideshow-arrows', icon_style: 'arrow', icon_shape: 'circle' %}
           {% endcapture %}
+        {% endif %}
 
-          {% liquid
-            assign list_items_array = list_items | strip | split: '<!--@list/split-->'
-          %}
-
-          {% render 'resource-list',
-            list_items: list_items,
-            list_items_array: list_items_array,
-            settings: section.settings,
-            slide_count: max_items,
-            content_type: 'products',
-            test_id: 'popular-product-grid'
+        <div class="popular-product-slideshow-wrapper">
+          {% render 'slideshow',
+            ref: 'popularProductSlideshow-' | append: collection.id,
+            class: 'popular-product-slideshow',
+            slides: slideshow_slides,
+            slideshow_arrows: slideshow_arrows,
+            auto_hide_controls: false,
+            infinite: false,
+            initial_slide: 0,
+            slide_count: total_slides,
+            show_arrows: true
           %}
         </div>
-      {% endfor %}
-    {% else %}
+      </div>
+    {% endfor %}
+  {% else %}
       {%- comment -%} Fallback: Show placeholder products {%- endcomment -%}
       {% capture list_items %}
-        {% for i in (1..max_items) %}
+        {% assign placeholder_count = max_items %}
+        {% if max_items >= 100 %}
+          {% assign placeholder_count = 8 %}
+        {% endif %}
+        {% for i in (1..placeholder_count) %}
           <div class="resource-list__item">
             {% # theme-check-disable UniqueStaticBlockId %}
               {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: null %}
@@ -114,28 +152,53 @@
         assign list_items_array = list_items | strip | split: '<!--@list/split-->'
       %}
 
-      {% render 'resource-list',
-        list_items: list_items,
-        list_items_array: list_items_array,
-        settings: section.settings,
-        slide_count: max_items,
-        content_type: 'products',
-        test_id: 'popular-product-grid'
-      %}
-    {% endif %}
-  </div>
+    {% render 'resource-list',
+      list_items: list_items,
+      list_items_array: list_items_array,
+      settings: section.settings,
+      slide_count: max_items,
+      content_type: 'products',
+      test_id: 'popular-product-grid'
+    %}
+  {% endif %}
 </div>
 
 {% stylesheet %}
+  /* CRITICAL FIX: Section must keep grid display to respect page-width margins */
+  /* The base.css .section class sets up a 3-column grid: margin | content | margin */
+  /* section--page-width places all children in column 2 (the content column) */
   .popular-product-section {
-    display: flex;
-    flex-direction: column;
+    /* DO NOT override display - keep grid from base.css */
+    /* Use grid-template-rows for internal layout instead of flex */
+    grid-template-rows: auto auto 1fr;
     gap: 24px;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  /* CRITICAL: Ensure all direct children stay in grid column 2 (content column) */
+  /* This prevents content from breaking out to full width */
+  .popular-product-section.section--page-width > * {
+    grid-column: 2 !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+    width: 100%;
+  }
+  
+  /* Prevent nested elements from breaking out */
+  .popular-product-section.section--page-width .popular-product-collection-products,
+  .popular-product-section.section--page-width .popular-product-collection-products .resource-list,
+  .popular-product-section.section--page-width .popular-product-collection-products .resource-list--grid {
+    max-width: 100% !important;
+    width: 100%;
+    box-sizing: border-box;
   }
 
   .popular-product-section__header {
     text-align: center;
     width: 100%;
+    max-width: 100%;
   }
 
   .popular-product-section__title {
@@ -150,6 +213,8 @@
     justify-content: center;
     flex-wrap: wrap;
     gap: 12px;
+    width: 100%;
+    max-width: 100%;
   }
 
   .popular-product-collections-tabs {
@@ -189,10 +254,118 @@
 
   .popular-product-collection-products {
     animation: fadeIn 0.3s ease;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
   }
 
   .popular-product-collection-products.hidden {
     display: none;
+  }
+
+  /* Ensure product cards have proper sizing like product-list section */
+  .popular-product-collection-products .resource-list {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .popular-product-collection-products .resource-list--grid {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  /* Ensure grid items respect grid column sizing - critical for grid layout */
+  .popular-product-collection-products .resource-list--grid .resource-list__item {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .popular-product-collection-products .resource-list--grid .product-card {
+    min-width: 0;
+    max-width: 100%;
+    width: 100%;
+  }
+
+  /* Slideshow wrapper styles */
+  .popular-product-slideshow-wrapper {
+    width: 100%;
+    max-width: 100%;
+    position: relative;
+  }
+
+  .popular-product-slideshow {
+    width: 100%;
+  }
+
+  /* Each slide contains a grid of 8 products (4 columns x 2 rows on desktop, 2 columns x 4 rows on mobile) */
+  .popular-product-slide-grid {
+    display: grid;
+    gap: var(--resource-list-row-gap) var(--resource-list-column-gap);
+    width: 100%;
+    max-width: 100%;
+    grid-template-columns: var(--resource-list-columns-mobile);
+
+    @media screen and (min-width: 750px) {
+      grid-template-columns: var(--resource-list-columns);
+    }
+  }
+
+  /* Ensure slideshow slides don't break layout */
+  .popular-product-slide {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .popular-product-slide slideshow-slide {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  /* Slideshow arrows - hide by default, show on hover */
+  .popular-product-slideshow slideshow-arrows .slideshow-control {
+    opacity: 0 !important;
+    transition: opacity 0.3s ease;
+  }
+
+  .popular-product-slideshow:hover slideshow-arrows .slideshow-control,
+  .popular-product-slideshow:focus-within slideshow-arrows .slideshow-control {
+    opacity: 1 !important;
+  }
+
+  /* Slideshow arrows positioning */
+  .popular-product-slideshow slideshow-arrows {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .popular-product-slideshow slideshow-arrows .slideshow-control {
+    pointer-events: auto;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+  }
+
+  .popular-product-slideshow slideshow-arrows .slideshow-control--previous {
+    left: -20px;
+  }
+
+  .popular-product-slideshow slideshow-arrows .slideshow-control--next {
+    right: -20px;
+  }
+
+  @media screen and (max-width: 749px) {
+    .popular-product-slideshow slideshow-arrows .slideshow-control--previous {
+      left: -10px;
+    }
+
+    .popular-product-slideshow slideshow-arrows .slideshow-control--next {
+      right: -10px;
+    }
   }
 
   @keyframes fadeIn {
@@ -344,11 +517,12 @@
     {
       "type": "range",
       "id": "max_products",
-      "label": "Maximum Products",
+      "label": "Maximum Products (set to 100 for unlimited)",
       "min": 1,
-      "max": 16,
+      "max": 100,
       "step": 1,
-      "default": 4
+      "default": 4,
+      "info": "Set to 100 to show all products without limit"
     },
     {
       "type": "select",
