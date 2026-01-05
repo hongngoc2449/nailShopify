@@ -11,6 +11,7 @@
     section--{{ section.settings.section_width }}
     color-{{ section.settings.color_scheme }}
     section-resource-list
+    {% if section.settings.layout_type == 'carousel' %}product-list-carousel{% endif %}
     spacing-style
     gap-style
   "
@@ -78,6 +79,63 @@
     {%- content_for 'blocks' -%}
   </div>
 </div>
+
+{% stylesheet %}
+  {% if section.settings.layout_type == 'carousel' %}
+    @media screen and (min-width: 750px) {
+      /* Clamp carousel to 4 visible items and hide overflow */
+      .product-list-carousel .resource-list__carousel {
+        --peek-next-slide-size: 0px !important;
+        overflow: hidden !important;
+        overflow-y: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      /* Prevent header row from creating its own scrollbar */
+      .product-list-carousel .section-resource-list__header {
+        overflow: hidden !important;
+        overflow-y: hidden !important;
+      }
+
+      .product-list-carousel .resource-list__carousel slideshow-container {
+        overflow: hidden !important;
+        overflow-y: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        position: relative;
+      }
+
+      .product-list-carousel .resource-list__carousel slideshow-slides {
+        overflow-x: auto !important;
+        overflow-y: hidden !important;
+        scroll-snap-type: x mandatory;
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box;
+      }
+
+      .product-list-carousel .resource-list__carousel .resource-list__slide {
+        flex-shrink: 0;
+        min-width: 0;
+      }
+
+      .product-list-carousel .section-resource-list__content,
+      .product-list-carousel .resource-list.force-full-width,
+      .product-list-carousel > * {
+        overflow-x: hidden !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+
+      /* Keep carousel within page-width grid column instead of breaking full-width */
+      .product-list-carousel .resource-list.force-full-width {
+        grid-column: 2;
+        margin-inline: 0;
+      }
+    }
+  {% endif %}
+{% endstylesheet %}
 
 {% schema %}
 {

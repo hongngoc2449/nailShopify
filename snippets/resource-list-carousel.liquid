@@ -30,9 +30,11 @@
   {% endfor %}
 {% endcapture %}
 
-{% if settings.icons_style != 'none' %}
+
+{%- assign always_show_arrows = true -%}
+{% if settings.icons_style != 'none' or always_show_arrows %}
   {% capture slideshow_arrows %}
-    {% render 'slideshow-arrows', icon_style: settings.icons_style, icon_shape: settings.icons_shape %}
+    {% render 'slideshow-arrows', icon_style: settings.icons_style | default: 'arrow', icon_shape: settings.icons_shape | default: 'circle' %}
   {% endcapture %}
 {% endif %}
 

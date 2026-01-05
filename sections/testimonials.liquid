@@ -23,16 +23,97 @@
       </h2>
     {% endif %}
 
-    <div class="testimonials__viewport">
-      <div class="testimonials__track">
-        {% for block in section.blocks %}
-          {% if block.type == 'testimonial' %}
-            {% assign modulo = forloop.index0 | modulo: 3 %}
-            {% if modulo == 0 %}
+    {%- comment -%} Desktop slider (3 per page) {%- endcomment -%}
+    <div class="testimonials__slider hidden--mobile" data-testimonials-slider>
+      <div class="testimonials__viewport">
+        <div class="testimonials__track">
+          {% for block in section.blocks %}
+            {% if block.type == 'testimonial' %}
+              {% assign modulo = forloop.index0 | modulo: 3 %}
+              {% if modulo == 0 %}
+                <div class="testimonials__page">
+                  <div class="testimonials__grid">
+              {% endif %}
+
+                    <article class="testimonials__card" {{ block.shopify_attributes }}>
+                      {% if block.settings.show_stars %}
+                        <div class="testimonials__stars" aria-hidden="true">
+                          {% for i in (1..5) %}
+                            {% if i <= block.settings.rating %}
+                              ★
+                            {% else %}
+                              ☆
+                            {% endif %}
+                          {% endfor %}
+                        </div>
+                      {% endif %}
+
+                      {% if block.settings.quote != blank %}
+                        <p class="testimonials__quote">
+                          {{ block.settings.quote }}
+                        </p>
+                      {% endif %}
+
+                      {% if block.settings.image != blank %}
+                        <div class="testimonials__image-wrapper">
+                      {{
+                        block.settings.image
+                        | image_url: width: 800
+                        | image_tag:
+                          loading: 'lazy',
+                          class: 'testimonials__image',
+                          alt: block.settings.author | default: 'Client photo',
+                          draggable: false
+                      }}
+                        </div>
+                      {% endif %}
+
+                      {% if block.settings.author != blank %}
+                        <p class="testimonials__author">
+                          {{ block.settings.author }}
+                        </p>
+                      {% endif %}
+                    </article>
+
+              {% if modulo == 2 or forloop.last %}
+                  </div>
+                </div>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        </div>
+      </div>
+
+      {%- assign testimonials_count_desktop = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'testimonial' -%}
+          {%- assign testimonials_count_desktop = testimonials_count_desktop | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- assign pages_desktop = testimonials_count_desktop | divided_by: 3 -%}
+      {%- assign remainder_desktop = testimonials_count_desktop | modulo: 3 -%}
+      {%- if remainder_desktop > 0 -%}
+        {%- assign pages_desktop = pages_desktop | plus: 1 -%}
+      {%- endif -%}
+
+      {% if pages_desktop > 0 %}
+        {%- assign last_index_desktop = pages_desktop | minus: 1 -%}
+        <div class="testimonials__dots" aria-hidden="true">
+          {% for i in (0..last_index_desktop) %}
+            <span class="testimonials__dot{% if i == 0 %} testimonials__dot--active{% endif %}"></span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {%- comment -%} Mobile slider (1 per page) {%- endcomment -%}
+    <div class="testimonials__slider hidden--desktop" data-testimonials-slider>
+      <div class="testimonials__viewport">
+        <div class="testimonials__track">
+          {% for block in section.blocks %}
+            {% if block.type == 'testimonial' %}
               <div class="testimonials__page">
                 <div class="testimonials__grid">
-            {% endif %}
-
                   <article class="testimonials__card" {{ block.shopify_attributes }}>
                     {% if block.settings.show_stars %}
                       <div class="testimonials__stars" aria-hidden="true">
@@ -72,36 +153,30 @@
                       </p>
                     {% endif %}
                   </article>
-
-            {% if modulo == 2 or forloop.last %}
                 </div>
               </div>
             {% endif %}
-          {% endif %}
-        {% endfor %}
+          {% endfor %}
+        </div>
       </div>
+
+      {%- assign testimonials_count_mobile = 0 -%}
+      {%- for block in section.blocks -%}
+        {%- if block.type == 'testimonial' -%}
+          {%- assign testimonials_count_mobile = testimonials_count_mobile | plus: 1 -%}
+        {%- endif -%}
+      {%- endfor -%}
+      {%- assign pages_mobile = testimonials_count_mobile -%}
+
+      {% if pages_mobile > 0 %}
+        {%- assign last_index_mobile = pages_mobile | minus: 1 -%}
+        <div class="testimonials__dots" aria-hidden="true">
+          {% for i in (0..last_index_mobile) %}
+            <span class="testimonials__dot{% if i == 0 %} testimonials__dot--active{% endif %}"></span>
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
-
-    {%- assign testimonials_count = 0 -%}
-    {%- for block in section.blocks -%}
-      {%- if block.type == 'testimonial' -%}
-        {%- assign testimonials_count = testimonials_count | plus: 1 -%}
-      {%- endif -%}
-    {%- endfor -%}
-    {%- assign pages = testimonials_count | divided_by: 3 -%}
-    {%- assign remainder = testimonials_count | modulo: 3 -%}
-    {%- if remainder > 0 -%}
-      {%- assign pages = pages | plus: 1 -%}
-    {%- endif -%}
-
-    {% if pages > 0 %}
-      {%- assign last_index = pages | minus: 1 -%}
-      <div class="testimonials__dots" aria-hidden="true">
-        {% for i in (0..last_index) %}
-          <span class="testimonials__dot{% if i == 0 %} testimonials__dot--active{% endif %}"></span>
-        {% endfor %}
-      </div>
-    {% endif %}
   </div>
 </section>
 

@@ -271,7 +271,7 @@
                   "type": "_social-link",
                   "name": "Facebook",
                   "settings": {
-                    "link": "https://www.facebook.com/"
+                    "link": "https://www.facebook.com/dragonnailfb"
                   },
                   "blocks": {}
                 },
@@ -279,23 +279,15 @@
                   "type": "_social-link",
                   "name": "Instagram ",
                   "settings": {
-                    "link": "https://www.instagram.com/"
+                    "link": "https://www.instagram.com/dragonnailig/"
                   },
                   "blocks": {}
                 },
-                "social_link_kd8UUt": {
+                "social_link_YF3eBx": {
                   "type": "_social-link",
-                  "name": "TikTok",
+                  "name": "Pinterest",
                   "settings": {
-                    "link": "https://www.tiktok.com/"
-                  },
-                  "blocks": {}
-                },
-                "social_link_Qw9AXL": {
-                  "type": "_social-link",
-                  "name": "X / Twitter",
-                  "settings": {
-                    "link": "https://x.com/"
+                    "link": "https://www.pinterest.com/dragonnail8386/"
                   },
                   "blocks": {}
                 },
@@ -303,7 +295,7 @@
                   "type": "_social-link",
                   "name": "YouTube",
                   "settings": {
-                    "link": "https://www.youtube.com/"
+                    "link": "https://www.youtube.com/@DragonNailyt"
                   },
                   "blocks": {}
                 }
@@ -311,8 +303,7 @@
               "block_order": [
                 "social_link_JnLXB6",
                 "social_link_9i9EqD",
-                "social_link_kd8UUt",
-                "social_link_Qw9AXL",
+                "social_link_YF3eBx",
                 "social_link_aAH768"
               ]
             }

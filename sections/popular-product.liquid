@@ -56,23 +56,31 @@
         data-collection-handle="{{ collection.handle }}"
       >
         {% liquid
-          assign products_per_slide = 8
+          assign products_per_slide_desktop = 8
+          assign products_per_slide_mobile = 4
           assign all_products_list = collection.products
           if max_items < 100
             assign all_products_list = collection.products | limit: max_items
           endif
           assign total_products = all_products_list.size
-          assign total_slides = total_products | divided_by: products_per_slide
-          assign remainder = total_products | modulo: products_per_slide
-          if remainder > 0
-            assign total_slides = total_slides | plus: 1
+
+          assign total_slides_desktop = total_products | divided_by: products_per_slide_desktop
+          assign remainder_desktop = total_products | modulo: products_per_slide_desktop
+          if remainder_desktop > 0
+            assign total_slides_desktop = total_slides_desktop | plus: 1
+          endif
+
+          assign total_slides_mobile = total_products | divided_by: products_per_slide_mobile
+          assign remainder_mobile = total_products | modulo: products_per_slide_mobile
+          if remainder_mobile > 0
+            assign total_slides_mobile = total_slides_mobile | plus: 1
           endif
         %}
 
-        {% capture slideshow_slides %}
+        {% capture slideshow_slides_desktop %}
           {% assign product_index = 0 %}
-          {% for i in (0..total_slides) %}
-            {% if i < total_slides %}
+          {% for i in (0..total_slides_desktop) %}
+            {% if i < total_slides_desktop %}
               {% capture slide_content %}
                 <div 
                   class="popular-product-slide-grid resource-list resource-list--grid"
@@ -83,7 +91,7 @@
                     --resource-list-columns-mobile: repeat(2, 1fr);
                   "
                 >
-                  {% for j in (1..products_per_slide) %}
+                  {% for j in (1..products_per_slide_desktop) %}
                     {% if product_index < total_products %}
                       {% assign current_product = all_products_list[product_index] %}
                       {% if current_product %}
@@ -108,22 +116,79 @@
           {% endfor %}
         {% endcapture %}
 
-        {% if total_slides > 1 %}
-          {% capture slideshow_arrows %}
+        {% capture slideshow_slides_mobile %}
+          {% assign product_index_mobile = 0 %}
+          {% for i in (0..total_slides_mobile) %}
+            {% if i < total_slides_mobile %}
+              {% capture slide_content_mobile %}
+                <div 
+                  class="popular-product-slide-grid resource-list resource-list--grid"
+                  style="
+                    --resource-list-column-gap-desktop: {{ section.settings.columns_gap }}px;
+                    --resource-list-row-gap-desktop: {{ section.settings.rows_gap }}px;
+                    --resource-list-columns: repeat(4, 1fr);
+                    --resource-list-columns-mobile: repeat(2, 1fr);
+                  "
+                >
+                  {% for j in (1..products_per_slide_mobile) %}
+                    {% if product_index_mobile < total_products %}
+                      {% assign current_product_mobile = all_products_list[product_index_mobile] %}
+                      {% if current_product_mobile %}
+                        <div class="resource-list__item">
+                          {% # theme-check-disable UniqueStaticBlockId %}
+                            {% content_for 'block', type: '_product-card', id: 'static-product-card', closest.product: current_product_mobile %}
+                          {% # theme-check-enable UniqueStaticBlockId %}
+                        </div>
+                      {% endif %}
+                      {% assign product_index_mobile = product_index_mobile | plus: 1 %}
+                    {% endif %}
+                  {% endfor %}
+                </div>
+              {% endcapture %}
+              
+              {% render 'slideshow-slide',
+                index: i,
+                children: slide_content_mobile,
+                class: 'popular-product-slide'
+              %}
+            {% endif %}
+          {% endfor %}
+        {% endcapture %}
+
+        {% if total_slides_desktop > 1 %}
+          {% capture slideshow_arrows_desktop %}
             {% render 'slideshow-arrows', icon_style: 'arrow', icon_shape: 'circle' %}
           {% endcapture %}
         {% endif %}
 
-        <div class="popular-product-slideshow-wrapper">
+        {% capture slideshow_arrows_mobile %}
+          {% render 'slideshow-arrows', icon_style: 'arrow', icon_shape: 'circle' %}
+        {% endcapture %}
+
+        <div class="popular-product-slideshow-wrapper hidden--mobile">
           {% render 'slideshow',
             ref: 'popularProductSlideshow-' | append: collection.id,
             class: 'popular-product-slideshow',
-            slides: slideshow_slides,
-            slideshow_arrows: slideshow_arrows,
+            slides: slideshow_slides_desktop,
+            slideshow_arrows: slideshow_arrows_desktop,
             auto_hide_controls: false,
             infinite: false,
             initial_slide: 0,
-            slide_count: total_slides,
+            slide_count: total_slides_desktop,
+            show_arrows: true
+          %}
+        </div>
+
+        <div class="popular-product-slideshow-wrapper hidden--desktop">
+          {% render 'slideshow',
+            ref: 'popularProductSlideshowMobile-' | append: collection.id,
+            class: 'popular-product-slideshow',
+            slides: slideshow_slides_mobile,
+            slideshow_arrows: slideshow_arrows_mobile,
+            auto_hide_controls: false,
+            infinite: false,
+            initial_slide: 0,
+            slide_count: total_slides_mobile,
             show_arrows: true
           %}
         </div>
@@ -175,15 +240,18 @@
     width: 100%;
     max-width: 100%;
     box-sizing: border-box;
+    overflow-x: hidden;
   }
 
   /* CRITICAL: Ensure all direct children stay in grid column 2 (content column) */
-  /* This prevents content from breaking out to full width */
-  .popular-product-section.section--page-width > * {
-    grid-column: 2 !important;
-    max-width: 100% !important;
-    box-sizing: border-box;
-    width: 100%;
+  /* Only enforce on desktop grid; mobile uses single column and should not be shifted */
+  @media screen and (min-width: 750px) {
+    .popular-product-section.section--page-width > * {
+      grid-column: 2 !important;
+      max-width: 100% !important;
+      box-sizing: border-box;
+      width: 100%;
+    }
   }
   
   /* Prevent nested elements from breaking out */
@@ -294,10 +362,28 @@
     width: 100%;
     max-width: 100%;
     position: relative;
+    overflow: hidden;
+    margin-inline: auto;
   }
 
   .popular-product-slideshow {
     width: 100%;
+    max-width: 100%;
+    overflow: hidden;
+    margin-inline: auto;
+  }
+
+  /* Center content on mobile to avoid right shift */
+  @media screen and (max-width: 749px) {
+    .popular-product-section,
+    .popular-product-section__header,
+    .popular-product-section__collections,
+    .popular-product-collection-products,
+    .popular-product-slideshow-wrapper,
+    .popular-product-slide-grid {
+      margin-inline: auto;
+      justify-content: center;
+    }
   }
 
   /* Each slide contains a grid of 8 products (4 columns x 2 rows on desktop, 2 columns x 4 rows on mobile) */
@@ -312,6 +398,7 @@
       grid-template-columns: var(--resource-list-columns);
     }
   }
+
 
   /* Ensure slideshow slides don't break layout */
   .popular-product-slide {
@@ -351,20 +438,20 @@
   }
 
   .popular-product-slideshow slideshow-arrows .slideshow-control--previous {
-    left: -20px;
+    left: 8px;
   }
 
   .popular-product-slideshow slideshow-arrows .slideshow-control--next {
-    right: -20px;
+    right: 8px;
   }
 
   @media screen and (max-width: 749px) {
     .popular-product-slideshow slideshow-arrows .slideshow-control--previous {
-      left: -10px;
+      left: 4px;
     }
 
     .popular-product-slideshow slideshow-arrows .slideshow-control--next {
-      right: -10px;
+      right: 4px;
     }
   }
 
@@ -408,17 +495,28 @@
       if (tabs.length === 0 || productContainers.length === 0) return;
 
       function refreshSlides(container) {
-        // When a container was hidden, slideshows may keep all slides aria-hidden until a user hovers.
-        // Nudge each slideshow to re-select the current slide so the first image becomes visible immediately.
-        const slideshows = container.querySelectorAll('slideshow-component');
+        // Re-hydrate slideshows when switching tabs and reset to first slide to avoid index mismatch.
+        const slideshows = Array.from(container.querySelectorAll('slideshow-component'));
 
         slideshows.forEach((slideshow) => {
-          requestAnimationFrame(() => {
-            // Force a reselection even if the current index matches to reset aria-hidden state.
-            const targetIndex = Number.isInteger(slideshow.current) ? slideshow.current : 0;
-            slideshow.current = -1;
-            slideshow.select?.(targetIndex, undefined, { animate: false });
-          });
+          const targetIndex = 0;
+
+          // Clone to force a fresh connectedCallback lifecycle
+          const clone = slideshow.cloneNode(true);
+          clone.setAttribute('initial-slide', `${targetIndex}`);
+          slideshow.replaceWith(clone);
+
+          // After upgrade, reselect the first slide and reset scroll position
+          setTimeout(() => {
+            if (typeof clone.select === 'function') {
+              clone.current = -1;
+              clone.select(targetIndex, undefined, { animate: false });
+            }
+            const scroller = clone.refs?.scroller;
+            if (scroller?.scrollTo) {
+              scroller.scrollTo({ left: 0, behavior: 'auto' });
+            }
+          }, 0);
         });
       }
 

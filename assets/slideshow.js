@@ -1,3 +1,57 @@
+// Popular product dot auto update on slide change
+
+function updatePopularProductDots(slideshow, activeIdx) {
+  const dots = slideshow.parentElement.querySelectorAll('.popular-product__dot');
+  if (!dots.length) return;
+  dots.forEach((d, i) => d.classList.toggle('popular-product__dot--active', i === activeIdx));
+}
+
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.popular-product-slideshow').forEach(slideshow => {
+    const dots = slideshow.parentElement.querySelectorAll('.popular-product__dot');
+    const slides = slideshow.querySelectorAll('.resource-list__slide, .popular-product-slide');
+    if (!dots.length || !slides.length) return;
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        const slide = slides[idx];
+        if (slide) {
+          slide.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+        updatePopularProductDots(slideshow, idx);
+      });
+    });
+
+    // Lắng nghe sự kiện chuyển slide (SlideshowSelectEvent)
+    slideshow.addEventListener('slideshow-select', e => {
+      if (e && e.detail && typeof e.detail.index === 'number') {
+        updatePopularProductDots(slideshow, e.detail.index);
+      }
+    });
+  });
+});
+// Popular product dot click handler
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('.popular-product-slideshow').forEach(slideshow => {
+    const dots = slideshow.parentElement.querySelectorAll('.popular-product__dot');
+    const slides = slideshow.querySelectorAll('.resource-list__slide, .popular-product-slide');
+    if (!dots.length || !slides.length) return;
+
+    dots.forEach((dot, idx) => {
+      dot.addEventListener('click', () => {
+        // Chuyển slide
+        const slide = slides[idx];
+        if (slide) {
+          slide.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+        // Cập nhật trạng thái active cho dot
+        dots.forEach(d => d.classList.remove('popular-product__dot--active'));
+        dot.classList.add('popular-product__dot--active');
+      });
+    });
+  });
+});
 import { Component } from '@theme/component';
 import {
   center,
@@ -198,6 +252,7 @@ export class Slideshow extends Component {
     event?.preventDefault();
 
     const { animate = true } = options;
+    const forceAnimation = this.hasAttribute('data-force-animation');
     const lastIndex = slides.length - 1;
 
     // Decide the actual target index (clamp for infinite loop)
@@ -207,7 +262,7 @@ export class Slideshow extends Component {
 
     const isAdjacentSlide = Math.abs(index - current) <= 1 && requestedIndex >= 0 && requestedIndex <= lastIndex;
     const { visibleSlides } = this;
-    const instant = prefersReducedMotion() || !animate;
+    const instant = (!forceAnimation && prefersReducedMotion()) || !animate;
 
     // If jump is more than 1 or we looped, do the placeholder + reorder trick
     if (!instant && !isAdjacentSlide && visibleSlides.length === 1) {

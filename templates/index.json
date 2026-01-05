@@ -544,7 +544,7 @@
           "frontpage",
           "christmas-nails-copy"
         ],
-        "layout_type": "carousel",
+        "layout_type": "grid",
         "carousel_on_mobile": false,
         "columns": 4,
         "mobile_columns": "2",
@@ -553,8 +553,6 @@
         "bento_gap": 8,
         "rows_gap": 8,
         "max_collections": 4,
-        "icons_style": "arrow",
-        "icons_shape": "circle",
         "section_width": "page-width",
         "gap": 11,
         "color_scheme": "",
@@ -629,7 +627,7 @@
               "type": "_product-list-button",
               "name": "t:names.product_list_button",
               "settings": {
-                "label": "View all",
+                "label": "{{ closest.collection.title }}",
                 "open_in_new_tab": false,
                 "style_class": "link",
                 "width": "fit-content",

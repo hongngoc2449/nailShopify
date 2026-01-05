@@ -56,6 +56,9 @@
   .header-marquee__content {
     min-width: max-content;
     display: flex;
+    will-change: transform;
+    flex: 0 0 auto;
+    padding-inline-end: var(--marquee-gap);
   }
 
   .header-marquee__content:not(:first-child) {
@@ -108,12 +111,26 @@
     }
   }
 
+  /* On mobile, force marquee animation even when reduce-motion is reported (common on low-power mode) */
+  @media screen and (max-width: 749px) {
+    header-marquee-component:not([data-paused]) .header-marquee__content {
+      animation: header-marquee-motion var(--marquee-speed) linear infinite;
+    }
+  }
+
+  /* Ensure desktop keeps marquee running (bypasses reduce-motion quirks) */
+  @media screen and (min-width: 750px) {
+    header-marquee-component:not([data-paused]) .header-marquee__content {
+      animation: header-marquee-motion var(--marquee-speed) linear infinite;
+    }
+  }
+
   @keyframes header-marquee-motion {
     from {
       transform: translate3d(0, 0, 0);
     }
     to {
-      transform: translate3d(-50%, 0, 0);
+      transform: translate3d(calc(-1 * var(--marquee-distance, 50%)), 0, 0);
     }
   }
 
@@ -136,11 +153,11 @@
       "id": "speed",
       "label": "Scroll Speed",
       "min": 10,
-      "max": 60,
+      "max": 90,
       "step": 1,
       "unit": "s",
-      "default": 30,
-      "info": "Time in seconds for one complete scroll cycle"
+      "default": 45,
+      "info": "Time in seconds for one complete scroll cycle (higher = slower)"
     },
     {
       "type": "range",

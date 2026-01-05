@@ -3,7 +3,20 @@
 {% assign placeholder = 'content.featured_products' | t %}
 {% assign placeholder = '<h3>' | append: placeholder | append: '</h3>' %}
 
-{% render 'text', fallback_text: placeholder, block: block %}
+{% assign current_collection = closest.collection | default: section.settings.collection %}
+
+{% capture rendered_text %}
+  {% render 'text', fallback_text: placeholder, block: block %}
+{% endcapture %}
+
+{% if current_collection and current_collection.url %}
+  {% assign rendered_text = rendered_text
+    | replace: '<h3>', '<h3><a href="' | append: current_collection.url | append: '" style="text-decoration:none; color: inherit;">'
+    | replace: '</h3>', '</a></h3>'
+  %}
+{% endif %}
+
+{{ rendered_text }}
 
 {% schema %}
 {

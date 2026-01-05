@@ -130,6 +130,19 @@
       }
     }
   {% endif %}
+
+  /* Hover zoom for collection cards within this section only */
+  .collection-list-carousel .collection-card__image {
+    overflow: hidden;
+  }
+
+  .collection-list-carousel .collection-card__image img {
+    transition: transform var(--hover-transition-duration, 0.35s) ease;
+  }
+
+  .collection-list-carousel .collection-card:hover .collection-card__image img {
+    transform: scale(1.06);
+  }
 {% endstylesheet %}
 
 {% schema %}

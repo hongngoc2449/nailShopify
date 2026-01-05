@@ -68,13 +68,13 @@ class HeaderMarqueeComponent extends Component {
   #calculateNumberOfCopies() {
     const { content } = this.refs;
     const marqueeWidth = this.offsetWidth;
-    const contentWidth = content.offsetWidth;
+    const contentWidth = content.scrollWidth || content.offsetWidth;
 
-    if (contentWidth === 0) return 2; // Minimum 2 copies for seamless loop
+    if (contentWidth === 0) return 5; // fallback: make many copies if width unknown
 
     // Calculate how many copies we need to fill viewport + extra for seamless scrolling
-    // We need at least 2 copies, and enough to cover viewport width
-    const copiesNeeded = Math.max(2, Math.ceil((marqueeWidth * 2) / contentWidth) + 1);
+    // Use a larger multiplier and a higher floor to avoid gaps on wide screens
+    const copiesNeeded = Math.max(5, Math.ceil((marqueeWidth * 3) / contentWidth) + 3);
     return copiesNeeded;
   }
 
@@ -87,6 +87,12 @@ class HeaderMarqueeComponent extends Component {
 
     // Wait for layout to ensure proper width calculation
     requestAnimationFrame(() => {
+      // Measure original content width (without clones) for seamless distance
+      const contentWidth = content.scrollWidth;
+      if (contentWidth > 0) {
+        this.style.setProperty('--marquee-distance', `${contentWidth}px`);
+      }
+
       const numberOfCopies = this.#calculateNumberOfCopies();
       
       // Create multiple copies to ensure no gaps

@@ -12,8 +12,26 @@ class TestimonialsSlider {
 
     if (!this.viewport || !this.track || this.pages.length === 0) return;
 
+    this.#ensureDots();
+    this.dots = Array.from(root.querySelectorAll('.testimonials__dot'));
+
     this.#bindEvents();
     this.#goTo(0, true);
+  }
+
+  #ensureDots() {
+    if (this.dots.length || this.pages.length === 0) return;
+
+    const dotsWrapper = document.createElement('div');
+    dotsWrapper.className = 'testimonials__dots';
+
+    this.pages.forEach((_, i) => {
+      const dot = document.createElement('span');
+      dot.className = 'testimonials__dot' + (i === 0 ? ' testimonials__dot--active' : '');
+      dotsWrapper.appendChild(dot);
+    });
+
+    this.root.appendChild(dotsWrapper);
   }
 
   #bindEvents() {
@@ -94,9 +112,11 @@ class TestimonialsSlider {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-  document.querySelectorAll('[data-testimonials]').forEach((el) => {
-    new TestimonialsSlider(el);
-  });
+  document
+    .querySelectorAll('[data-testimonials-slider], [data-testimonials]')
+    .forEach((el) => {
+      new TestimonialsSlider(el);
+    });
 });
 
 

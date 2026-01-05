@@ -1,3 +1,132 @@
+@media (max-width: 749px) {
+  .popular-product-slideshow-wrapper.hidden--desktop .slideshow-control,
+  .popular-product-slideshow-wrapper.hidden--desktop .svg-wrapper.icon-arrow,
+  .popular-product-slideshow-wrapper.hidden--desktop .svg-wrapper.icon-arrow svg {
+    display: flex !important;
+    visibility: visible !important;
+    overflow: visible !important;
+    opacity: 1 !important;
+    color: #222 !important;
+    stroke: #222 !important;
+    width: 2.2em;
+    height: 2.2em;
+    --icon-stroke-width: 2.5;
+    z-index: 10;
+  }
+}
+@media (max-width: 749px) {
+  .popular-product-slideshow-wrapper.hidden--desktop .svg-wrapper.icon-arrow svg {
+    stroke: #222 !important;
+    color: #222 !important;
+    width: 2.2em;
+    height: 2.2em;
+    --icon-stroke-width: 2.5;
+    display: block;
+  }
+}
+@media (max-width: 749px) {
+  .popular-product-slideshow-wrapper.hidden--desktop .slideshow-arrows {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    top: 28%;
+    left: 0;
+    width: 100%;
+    height: 0;
+    transform: translateY(-50%);
+    pointer-events: none;
+    z-index: 2;
+  }
+  .popular-product-slideshow-wrapper.hidden--desktop .slideshow-control {
+    pointer-events: auto;
+    background: none !important;
+    border-radius: 0;
+    box-shadow: none;
+    opacity: 1;
+    width: auto;
+    height: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    border: none;
+    color: #222;
+    transition: color 0.2s;
+  }
+  .popular-product-slideshow-wrapper.hidden--desktop .svg-wrapper.icon-arrow,
+  .popular-product-slideshow-wrapper.hidden--desktop .svg-wrapper.icon-arrow svg {
+    width: 1.2em;
+    height: 1.2em;
+    --icon-stroke-width: 2.2;
+  }
+  .popular-product-slideshow-wrapper.hidden--desktop .slideshow-control--previous {
+    left: 8px;
+  }
+  .popular-product-slideshow-wrapper.hidden--desktop .slideshow-control--next {
+    right: 8px;
+  }
+}
+/* Luôn hiển thị mũi tên trái/phải cho resource-list carousel trên mobile */
+@media (max-width: 749px) {
+  .resource-list__carousel slideshow-arrows {
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .resource-list__carousel .slideshow-control {
+    pointer-events: auto;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    opacity: 0.85;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    border: none;
+    transition: background 0.2s, opacity 0.2s;
+  }
+  .resource-list__carousel .slideshow-control--previous {
+    left: 8px;
+  }
+  .resource-list__carousel .slideshow-control--next {
+    right: 8px;
+  }
+}
+/* Testimonials slider dots visible fix */
+.testimonials__dots {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.testimonials__dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #bbb;
+  opacity: 1 !important;
+  border: 2px solid #eee;
+  transition: background 0.2s, border 0.2s;
+  cursor: pointer;
+}
+
+.testimonials__dot--active {
+  background: #222 !important;
+  border-color: #222 !important;
+}
 * {
   box-sizing: border-box;
 }
@@ -313,7 +442,7 @@ p:empty {
 .page-width-normal,
 .page-width-narrow,
 .page-width-content {
-  --page-margin: 16px;
+  --page-margin: 20px;
 }
 
 @media screen and (min-width: 750px) {
@@ -321,7 +450,7 @@ p:empty {
   .page-width-normal,
   .page-width-narrow,
   .page-width-content {
-    --page-margin: 40px;
+    --page-margin: 32px;
   }
 }
 
@@ -3538,7 +3667,10 @@ slideshow-component[autoplay] slideshow-controls {
     &::after {
       content: '';
       display: block;
-      background-color: var(--color);
+        background-color: var(--color);
+        opacity: 1 !important;
+        border: 1px solid var(--color-active);
+        box-shadow: 0 0 2px rgba(0,0,0,0.15);
       height: var(--size);
       width: var(--size);
 
@@ -3558,6 +3690,7 @@ slideshow-component[autoplay] slideshow-controls {
 
     &[aria-selected='true'] {
       --color: var(--color-active);
+        outline: 2px solid var(--color-active);
     }
   }
 }
