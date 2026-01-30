@@ -161,7 +161,7 @@
       ],
       "name": "Header Marquee",
       "settings": {
-        "speed": 10,
+        "speed": 20,
         "gap_between_elements": 40,
         "color_scheme": "scheme-5",
         "padding-block-start": 16,

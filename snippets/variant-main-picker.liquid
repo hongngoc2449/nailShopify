@@ -180,6 +180,106 @@
         {%- endif -%}
       {%- endfor -%}
 
+      {%- liquid
+        assign icon_picker_enabled = block_settings.icon_picker_enable
+        assign icon_picker_required = block_settings.icon_picker_required
+        assign icon_picker_label = block_settings.icon_picker_label | default: 'Choose Your Favorite Icon'
+        assign icon_picker_property_name = block_settings.icon_picker_property_name | default: 'Favorite Icon'
+        assign has_icon = false
+        assign icon_source = 'metafield'
+
+        assign icon_metafield = product_resource.metafields.custom['favor-icon'] | default: product_resource.metafields.custom['favor_icon']
+        assign icon_entries = icon_metafield.value
+
+        if icon_entries == blank or icon_entries.size == 0
+          assign icon_source = 'none'
+        else
+          assign has_icon = true
+        endif
+      -%}
+
+      {%- if icon_picker_enabled and has_icon -%}
+        <div
+          class="variant-icon-picker"
+          data-icon-picker
+          data-required="{{ icon_picker_required }}"
+          data-property-name="{{ icon_picker_property_name | escape }}"
+          data-has-icons="{{ has_icon }}"
+        >
+          <div class="variant-icon-picker__header">
+            <span class="variant-icon-picker__label">{{ icon_picker_label }}</span>
+            {%- if icon_picker_required -%}
+              <span class="variant-icon-picker__required" aria-hidden="true">*</span>
+              <span class="visually-hidden">{{ 'content.required' | t }}</span>
+            {%- endif -%}
+          </div>
+          <div class="variant-icon-picker__choices" role="radiogroup" aria-label="{{ icon_picker_label }}">
+            <button
+              type="button"
+              class="variant-icon-picker__choice variant-icon-picker__choice--none"
+              data-icon-choice
+              data-icon-none="true"
+              aria-pressed="false"
+            >
+              <span class="variant-icon-picker__image" aria-hidden="true">Ø</span>
+              <span class="visually-hidden">None</span>
+            </button>
+
+            {%- if icon_source == 'metafield' and icon_entries != blank -%}
+              {%- for icon in icon_entries -%}
+                {%- liquid
+                  assign icon_src_large = ''
+                  assign icon_src_small = ''
+
+                  # If the entry is an image/file reference object
+                  if icon.image
+                    assign icon_src_large = icon.image | image_url: width: 256
+                    assign icon_src_small = icon.image | image_url: width: 96
+                    assign icon_label = icon.image.alt | default: icon.filename | default: 'Icon ' | append: forloop.index
+                  elsif icon.preview_image and icon.preview_image.src
+                    assign icon_src_large = icon.preview_image.src | image_url: width: 256
+                    assign icon_src_small = icon.preview_image.src | image_url: width: 96
+                    assign icon_label = icon.preview_image.alt | default: icon.filename | default: 'Icon ' | append: forloop.index
+                  elsif icon.url
+                    assign icon_src_large = icon.url
+                    assign icon_src_small = icon.url
+                    assign icon_label = icon.alt | default: icon.filename | default: 'Icon ' | append: forloop.index
+                  else
+                    # Assume raw URL string
+                    assign icon_src_large = icon
+                    assign icon_src_small = icon
+                    assign icon_label = 'Icon ' | append: forloop.index
+                  endif
+                -%}
+                <button
+                  type="button"
+                  class="variant-icon-picker__choice"
+                  data-icon-choice
+                  data-icon-src="{{ icon_src_large }}"
+                  data-icon-label="{{ icon_label | escape }}"
+                  aria-pressed="false"
+                >
+                  <span class="variant-icon-picker__image" aria-hidden="true">
+                    <img src="{{ icon_src_small }}" alt="{{ icon_label | escape }}" loading="lazy">
+                  </span>
+                  <span class="visually-hidden">{{ icon_label }}</span>
+                </button>
+              {%- endfor -%}
+            {%- endif -%}
+          </div>
+
+          <input
+            type="hidden"
+            name="properties[{{ icon_picker_property_name | escape }}]"
+            value=""
+            data-icon-picker-input
+          >
+          <p class="variant-icon-picker__error" data-icon-picker-error hidden>
+            {{ 'content.required' | t }}
+          </p>
+        </div>
+      {%- endif -%}
+
       <script type="application/json">
         {{ product_resource.selected_or_first_available_variant | json }}
       </script>
@@ -509,4 +609,270 @@
     text-align: right;
     justify-content: right;
   }
+
+  .variant-icon-picker {
+    display: flex;
+    flex-direction: column;
+    gap: var(--padding-sm);
+    position: relative;
+  }
+
+  .variant-icon-picker__header {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 600;
+  }
+
+  .variant-icon-picker__required {
+    color: #d32f2f;
+  }
+
+  .variant-icon-picker__choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .variant-icon-picker__choice {
+    border: 1px solid var(--color-variant-border);
+    background: #fff;
+    border-radius: 4px;
+    padding: 4px;
+    width: 52px;
+    height: 52px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color var(--animation-speed) var(--animation-easing),
+      box-shadow var(--animation-speed) var(--animation-easing);
+  }
+
+  .variant-icon-picker__tooltip {
+    position: fixed;
+    z-index: 30;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 10px;
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    pointer-events: none;
+    transform: translate(-50%, 0);
+  }
+
+  .variant-icon-picker__tooltip img {
+    width: 120px;
+    height: 120px;
+    object-fit: contain;
+    display: block;
+  }
+
+  .variant-icon-picker__tooltip-caption {
+    font-size: 0.95rem;
+    color: var(--color-foreground);
+    text-align: center;
+    max-width: 160px;
+  }
+
+  .variant-icon-picker__choice[aria-pressed='true'] {
+    border-color: var(--color-foreground);
+    box-shadow: 0 0 0 2px rgb(var(--color-foreground-rgb) / 0.15);
+  }
+
+  .variant-icon-picker__choice--none {
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-60));
+  }
+
+  .variant-icon-picker__image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .variant-icon-picker__error {
+    color: #d32f2f;
+    font-size: 0.875rem;
+    margin: 0;
+  }
+
+  .variant-icon-picker__empty {
+    margin: 0;
+    color: rgb(var(--color-foreground-rgb) / var(--opacity-70));
+    font-size: 0.9rem;
+  }
 {% endstylesheet %}
+
+<script>
+  (function () {
+    let iconTooltip;
+
+    function getOrCreateTooltip() {
+      if (iconTooltip) return iconTooltip;
+      iconTooltip = document.createElement('div');
+      iconTooltip.className = 'variant-icon-picker__tooltip';
+      iconTooltip.innerHTML = `
+        <div class="variant-icon-picker__tooltip-inner">
+          <img alt="" loading="lazy">
+          <div class="variant-icon-picker__tooltip-caption"></div>
+        </div>
+      `;
+      document.body.appendChild(iconTooltip);
+      return iconTooltip;
+    }
+
+    function syncToProductForms(picker, value) {
+      const propertyName = picker.getAttribute('data-property-name');
+      if (!propertyName) return;
+
+      const scope = picker.closest('.product-information') || picker.closest('section') || document;
+      const forms = scope.querySelectorAll('form[data-type="add-to-cart-form"]');
+
+      forms.forEach((form) => {
+        let input = form.querySelector('[name="properties[' + propertyName + ']"]');
+        if (!input) {
+          input = document.createElement('input');
+          input.type = 'hidden';
+          input.name = 'properties[' + propertyName + ']';
+          form.appendChild(input);
+        }
+        input.value = value || '';
+      });
+    }
+
+    document.addEventListener('click', (event) => {
+      const choice = event.target.closest('[data-icon-choice]');
+      if (!choice) return;
+
+      const picker = choice.closest('[data-icon-picker]');
+      if (!picker) return;
+
+      const input = picker.querySelector('[data-icon-picker-input]');
+      const error = picker.querySelector('[data-icon-picker-error]');
+      const isNone = choice.hasAttribute('data-icon-none');
+      const src = choice.getAttribute('data-icon-src');
+      const label = choice.getAttribute('data-icon-label') || '';
+      const value = isNone ? '' : (src || label);
+
+      picker.querySelectorAll('[data-icon-choice]').forEach((btn) => {
+        const isActive = btn === choice;
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+      });
+
+      if (input) {
+        input.value = value || '';
+      }
+
+      syncToProductForms(picker, value);
+
+      if (error) {
+        error.hidden = true;
+      }
+    });
+
+    function placeTooltip(choice, tooltip) {
+      const rect = choice.getBoundingClientRect();
+      const tooltipHeight = tooltip.offsetHeight || 0;
+      const tooltipWidth = tooltip.offsetWidth || 0;
+      const gap = 8;
+      const padding = 12;
+
+      let top = rect.top + window.scrollY - tooltipHeight - gap;
+      const minTop = window.scrollY + padding;
+      if (top < minTop) {
+        top = minTop; // keep above but avoid clipping into viewport top
+      }
+
+      let left = rect.left + window.scrollX + rect.width / 2;
+
+      const minLeft = window.scrollX + padding + tooltipWidth / 2;
+      const maxLeft = window.scrollX + window.innerWidth - padding - tooltipWidth / 2;
+
+      if (left < minLeft) {
+        left = minLeft;
+      } else if (left > maxLeft) {
+        left = maxLeft;
+      }
+
+      tooltip.style.top = `${top}px`;
+      tooltip.style.left = `${left}px`;
+    }
+
+    function showTooltip(choice) {
+      const src = choice.getAttribute('data-icon-src');
+      const label = choice.getAttribute('data-icon-label') || '';
+      if (!src) return;
+
+      const tooltip = getOrCreateTooltip();
+      const img = tooltip.querySelector('img');
+      const caption = tooltip.querySelector('.variant-icon-picker__tooltip-caption');
+
+      if (img) img.src = src;
+      if (caption) caption.textContent = label;
+
+      tooltip.style.display = 'flex';
+      placeTooltip(choice, tooltip);
+    }
+
+    function hideTooltip() {
+      if (iconTooltip) {
+        iconTooltip.style.display = 'none';
+      }
+    }
+
+    document.addEventListener('mouseenter', (event) => {
+      const choice = event.target.closest('[data-icon-choice]');
+      if (!choice) return;
+      showTooltip(choice);
+    }, true);
+
+    document.addEventListener('mousemove', (event) => {
+      const choice = event.target.closest('[data-icon-choice]');
+      if (!choice || !iconTooltip || iconTooltip.style.display === 'none') return;
+      placeTooltip(choice, iconTooltip);
+    }, true);
+
+    document.addEventListener('mouseleave', (event) => {
+      if (event.target.closest('[data-icon-choice]')) {
+        hideTooltip();
+      }
+    }, true);
+
+    document.addEventListener('submit', (event) => {
+      const form = event.target.closest('form[data-type="add-to-cart-form"]');
+      if (!form) return;
+
+      const scope = form.closest('.product-information') || form.closest('section') || document;
+      const picker = scope.querySelector('[data-icon-picker]');
+      if (!picker) return;
+
+      const hasIcons = picker.getAttribute('data-has-icons') === 'true';
+      if (!hasIcons) return;
+
+      const propertyName = picker.getAttribute('data-property-name');
+      const input = propertyName
+        ? form.querySelector('[name="properties[' + propertyName + ']"]')
+        : null;
+      const pickerInput = picker.querySelector('[data-icon-picker-input]');
+      const error = picker.querySelector('[data-icon-picker-error]');
+      const required = picker.getAttribute('data-required') === 'true';
+
+      const value = (pickerInput && pickerInput.value) || (input && input.value) || '';
+
+      if (required && value.trim() === '') {
+        event.preventDefault();
+        if (error) {
+          error.hidden = false;
+        }
+        picker.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }, true);
+  })();
+</script>

@@ -189,11 +189,36 @@
 
                       {%- for property in item.properties -%}
                         {%- assign property_first_char = property.first | slice: 0 -%}
+                        {%- assign property_value = property.last -%}
+                        {%- assign property_value_downcase = property_value | downcase -%}
+                        {%- assign property_is_image = false -%}
+
+                        {%- if property_value contains 'cdn.shopify.com' or property_value contains 'http' -%}
+                          {%- if property_value_downcase contains '.png'
+                            or property_value_downcase contains '.jpg'
+                            or property_value_downcase contains '.jpeg'
+                            or property_value_downcase contains '.gif'
+                            or property_value_downcase contains '.webp'
+                            or property_value_downcase contains '.avif'
+                            or property_value_downcase contains '.heic'
+                            or property_value_downcase contains '.svg'
+                          -%}
+                            {%- assign property_is_image = true -%}
+                          {%- endif -%}
+                        {%- endif -%}
+
                         {%- if property.last != blank and property_first_char != '_' -%}
                           <div class="cart-items__properties">
                             <dt>{{ property.first }}:</dt>
                             <dd>
-                              {%- if property.last contains '/uploads/' -%}
+                              {%- if property_is_image -%}
+                                <img
+                                  src="{{ property.last | escape }}"
+                                  alt="{{ property.first | escape }}"
+                                  loading="lazy"
+                                  class="cart-items__property-image"
+                                >
+                              {%- elsif property.last contains '/uploads/' -%}
                                 <a href="{{ property.last }}">{{ property.last | split: '/' | last }}</a>
                               {%- else -%}
                                 {{ property.last }}
@@ -760,5 +785,16 @@
   .cart-items__properties dt,
   .cart-items__properties dd {
     display: inline;
+  }
+
+  .cart-items__property-image {
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border: 1px solid var(--color-border, rgba(0, 0, 0, 0.1));
+    border-radius: 4px;
+    padding: 4px;
+    background: #fff;
+    vertical-align: middle;
   }
 {% endstylesheet %}
