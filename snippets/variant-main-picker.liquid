@@ -650,8 +650,9 @@
   }
 
   .variant-icon-picker__tooltip {
-    position: fixed;
+    position: absolute;
     z-index: 30;
+    inset: auto;
     display: none;
     flex-direction: column;
     align-items: center;
@@ -662,7 +663,6 @@
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
     border: 1px solid rgba(0, 0, 0, 0.08);
     pointer-events: none;
-    transform: translate(-50%, 0);
   }
 
   .variant-icon-picker__tooltip img {
@@ -714,7 +714,8 @@
   (function () {
     let iconTooltip;
 
-    function getOrCreateTooltip() {
+    function getOrCreateTooltip(picker) {
+      if (!picker) return null;
       if (iconTooltip) return iconTooltip;
       iconTooltip = document.createElement('div');
       iconTooltip.className = 'variant-icon-picker__tooltip';
@@ -724,7 +725,7 @@
           <div class="variant-icon-picker__tooltip-caption"></div>
         </div>
       `;
-      document.body.appendChild(iconTooltip);
+      picker.appendChild(iconTooltip);
       return iconTooltip;
     }
 
@@ -777,26 +778,21 @@
       }
     });
 
-    function placeTooltip(choice, tooltip) {
+    function placeTooltip(choice, tooltip, picker) {
+      if (!picker) return;
       const rect = choice.getBoundingClientRect();
-      const tooltipHeight = tooltip.offsetHeight || 0;
+      const pickerRect = picker.getBoundingClientRect();
       const tooltipWidth = tooltip.offsetWidth || 0;
-      const gap = 8;
-      const padding = 12;
+      const gap = 12; // keep clear of the hovered icon
+      const padding = 8;
 
-      let top = rect.top + window.scrollY - tooltipHeight - gap;
-      const minTop = window.scrollY + padding;
-      if (top < minTop) {
-        top = minTop; // keep above but avoid clipping into viewport top
-      }
+      // Place just under the hovered icon; allow overflow outside picker if needed.
+      let top = rect.bottom - pickerRect.top + gap + picker.scrollTop;
 
-      let left = rect.left + window.scrollX + rect.width / 2;
-
-      const minLeft = window.scrollX + padding + tooltipWidth / 2;
-      const maxLeft = window.scrollX + window.innerWidth - padding - tooltipWidth / 2;
-
-      if (left < minLeft) {
-        left = minLeft;
+      let left = rect.left - pickerRect.left + rect.width / 2 - tooltipWidth / 2 + picker.scrollLeft;
+      const maxLeft = Math.max(padding, picker.clientWidth - tooltipWidth - padding);
+      if (left < padding) {
+        left = padding;
       } else if (left > maxLeft) {
         left = maxLeft;
       }
@@ -810,7 +806,9 @@
       const label = choice.getAttribute('data-icon-label') || '';
       if (!src) return;
 
-      const tooltip = getOrCreateTooltip();
+      const picker = choice.closest('[data-icon-picker]');
+      const tooltip = getOrCreateTooltip(picker);
+      if (!tooltip) return;
       const img = tooltip.querySelector('img');
       const caption = tooltip.querySelector('.variant-icon-picker__tooltip-caption');
 
@@ -818,7 +816,7 @@
       if (caption) caption.textContent = label;
 
       tooltip.style.display = 'flex';
-      placeTooltip(choice, tooltip);
+      placeTooltip(choice, tooltip, picker);
     }
 
     function hideTooltip() {
@@ -836,7 +834,8 @@
     document.addEventListener('mousemove', (event) => {
       const choice = event.target.closest('[data-icon-choice]');
       if (!choice || !iconTooltip || iconTooltip.style.display === 'none') return;
-      placeTooltip(choice, iconTooltip);
+      const picker = choice.closest('[data-icon-picker]');
+      placeTooltip(choice, iconTooltip, picker);
     }, true);
 
     document.addEventListener('mouseleave', (event) => {
